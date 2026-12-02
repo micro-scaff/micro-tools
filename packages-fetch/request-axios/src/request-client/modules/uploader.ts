@@ -56,12 +56,14 @@ class FileUploader {
 
     if (method === "put") {
 
-      // PUT 方法直接上传文件内容
+      // PUT 直接把文件作为请求体。对象权限由存储服务的配置和调用方显式传入的 ACL 决定。
+      // 签名 URL 所需的请求头可通过 config.headers 传入，由调用方与签名配置保持一致。
       const finalConfig: RequestClientConfig = {
         ...rest,
         headers: {
-          "x-amz-acl": "public-read", // 设置文件的访问权限为公共读
-          "Content-Type": data.file.type || "application/octet-stream", // 设置文件的MIME类型
+          "Content-Type": data.file.type || "application/octet-stream",
+
+          // 最后合并调用方请求头，让显式 Content-Type 覆盖默认值，并透传 ACL 等请求头。
           ...rest?.headers
         }
       };

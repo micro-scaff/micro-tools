@@ -95,6 +95,32 @@ describe("fileUploader", () => {
     );
   });
 
+  it("PUT 上传保留显式传入的 ACL", async () => {
+    const url = "https://example.com/upload";
+
+    const file = new File([
+      "file content"
+    ], "test.txt");
+
+    mockAxiosInstance.put = vi.fn();
+
+    await fileUploader.upload(url, {
+      file
+    }, {
+      method: "put",
+      headers: {
+        "x-amz-acl": "public-read"
+      }
+    });
+
+    expect(mockAxiosInstance.put).toHaveBeenCalledWith(url, file, {
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "x-amz-acl": "public-read"
+      }
+    });
+  });
+
   it("合并自定义配置", async () => {
     const url = "https://example.com/upload";
 

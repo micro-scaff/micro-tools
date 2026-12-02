@@ -34,8 +34,7 @@ public async upload<T = any>(
     const finalConfig: RequestClientConfig = {
         ...config,
         headers: {
-            "x-amz-acl": "public-read",
-            "Content-Type": data.type,
+            "Content-Type": data.type || "application/octet-stream",
             ...config?.headers
         }
     };
@@ -159,8 +158,8 @@ POST /api/users/123/update-email
 ```typescript
 // 请求头设置
 headers: {
-    "Content-Type": data.type,  // 直接使用文件MIME类型
-    "x-amz-acl": "public-read"  // 可设置访问权限
+    "Content-Type": data.type || "application/octet-stream",
+    ...config?.headers
 }
 
 // 数据直接传输

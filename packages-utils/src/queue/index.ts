@@ -2,7 +2,7 @@
  * 消息队列
  * 支持两种模式：
  * 1. 串行模式：按顺序执行，一个完成后再执行下一个
- * 2. 持续防抖模式：一段时间内有新请求就取消前面的，只保留最后一个，且只有在最后一次请求结束后的一段时间内没有新请求，才真正执行
+ * 2. 防抖模式：新调用取消同 key 的旧任务，静默达到指定时长后执行最新任务
  */
 
 // 默认防抖时间（毫秒）
@@ -19,10 +19,12 @@ interface IQueueItem<T = unknown> {
 // 存储各队列的待执行任务
 const queues = new Map<string, IQueueItem<unknown>[]>();
 
-// 存储各队列正在执行的任务ID (用于取消正在执行的任务)
-const runningTaskIds = new Map<string, symbol>();
+// 同一 key 的防抖任务可能在上一个任务结束前启动，也可能与串行任务重叠。
+// 集合保留每个仍在运行的任务 ID，供后续防抖调用逐个标记取消。
+const runningTaskIds = new Map<string, Set<symbol>>();
 
-// 存储各队列的取消ID集合
+// 记录已取消、但仍在串行队列中排队或仍在执行的任务。
+// 排队任务出队时消费标记，执行中任务结算其对外的 Promise 后清除标记。
 const cancelledIds = new Map<string, Set<symbol>>();
 
 // 存储队列是否正在处理中
@@ -39,9 +41,10 @@ const isCancelled = (key: string, id: symbol): boolean => {
 };
 
 /**
- * 标记之前的任务为已取消
+ * 新的防抖调用会取消同 key 下已排队、执行中和仍在计时的旧任务。
+ * 已开始的任务仍会执行到结束，取消标记决定对外返回的 Promise 如何结算。
  */
-const markPreviousAsCancelled = (key: string, currentId: symbol): void => {
+const markPreviousAsCancelled = (key: string): void => {
   const cancelledSet = cancelledIds.get(key) ?? new Set<symbol>();
 
   cancelledIds.set(key, cancelledSet);
@@ -50,115 +53,55 @@ const markPreviousAsCancelled = (key: string, currentId: symbol): void => {
   const queueItems = queues.get(key) ?? [];
 
   for (const item of queueItems) {
-    if (item.id !== currentId) {
-      cancelledSet.add(item.id);
-    }
+    cancelledSet.add(item.id);
   }
 
   // 2. 取消正在执行的任务
-  const runningId = runningTaskIds.get(key);
+  const runningIds = runningTaskIds.get(key) ?? [];
 
-  if (runningId && runningId !== currentId) {
+  for (const runningId of runningIds) {
     cancelledSet.add(runningId);
   }
 
   // 3. 取消防抖等待中的任务
   const pendingItem = pendingDebounceItem.get(key);
 
-  if (pendingItem && pendingItem.id !== currentId) {
-    cancelledSet.add(pendingItem.id);
-
+  if (pendingItem) {
     if (pendingItem.timer) {
       clearTimeout(pendingItem.timer);
     }
 
-    // 立即 reject 旧任务
+    // 计时已取消，旧任务不会进入执行阶段，因此在这里直接拒绝其 Promise。
     pendingItem.reject(new Error("任务已取消：新任务已到达"));
     pendingDebounceItem.delete(key);
   }
 };
 
 /**
- * 清理已取消的任务ID（避免内存泄漏）
- */
-const cleanupCancelledIds = (key: string): void => {
-  const cancelledSet = cancelledIds.get(key);
-
-  if (!cancelledSet) {
-    return;
-  }
-
-  // 清理已不在队列中的取消ID
-  const queueList = queues.get(key);
-
-  const runningId = runningTaskIds.get(key);
-
-  const pendingItem = pendingDebounceItem.get(key);
-
-  const activeIds = new Set<symbol>();
-
-  if (queueList) {
-    for (const item of queueList) {
-      activeIds.add(item.id);
-    }
-  }
-
-  if (runningId) {
-    activeIds.add(runningId);
-  }
-
-  if (pendingItem) {
-    activeIds.add(pendingItem.id);
-  }
-
-  // 只保留活跃的取消ID，清理不再需要的
-  if (cancelledSet.size > activeIds.size * 2) {
-
-    // 如果取消集合太大，清理所有不在活跃列表中的ID
-    const toDelete: symbol[] = [];
-
-    for (const id of cancelledSet) {
-      if (!activeIds.has(id)) {
-        toDelete.push(id);
-      }
-    }
-
-    for (const id of toDelete) {
-      cancelledSet.delete(id);
-    }
-  }
-};
-
-/**
- * 检查队列是否空闲，如果空闲则清理相关资源
+ * 排队项、运行中任务或防抖计时器仍存在时，保留该 key 的共享状态。
+ * 例如旧防抖任务结束时，新任务可能已开始运行，后续调用仍需能取消它。
  */
 const checkAndCleanQueue = (key: string): void => {
   const queueList = queues.get(key);
 
   const isQueueEmpty = !queueList || queueList.length === 0;
 
-  const isRunning = runningTaskIds.has(key);
+  const isRunning = (runningTaskIds.get(key)?.size ?? 0) > 0;
 
   const isPendingDebounce = pendingDebounceItem.has(key);
 
-  // 如果既没有排队的任务，也没有正在运行的任务，也没有正在防抖等待的任务，则清理资源
   if (isQueueEmpty && !isRunning && !isPendingDebounce) {
     queues.delete(key);
     cancelledIds.delete(key);
     processing.delete(key);
     runningTaskIds.delete(key);
-    pendingDebounceItem.delete(key);
-  } else {
-
-    // 队列还在使用中，清理已取消的ID避免内存泄漏
-    cleanupCancelledIds(key);
   }
 };
 
 /**
  * 处理普通队列
  */
-const processQueue = async (key: string): Promise<void> => {
+const processQueue = async (key: string, runningIds: Set<symbol>): Promise<void> => {
 
   // 如果正在处理，直接返回
   if (processing.get(key)) {
@@ -169,7 +112,6 @@ const processQueue = async (key: string): Promise<void> => {
 
   if (!queueList || queueList.length === 0) {
     processing.set(key, false);
-    runningTaskIds.delete(key);
     checkAndCleanQueue(key);
 
     return;
@@ -185,15 +127,16 @@ const processQueue = async (key: string): Promise<void> => {
       break;
     }
 
-    // 记录正在执行的任务ID
-    runningTaskIds.set(key, item.id);
-
-    // 检查是否被取消 (执行前)
+    // 已取消的排队任务在出队时就拒绝，其函数不会执行。
     if (isCancelled(key, item.id)) {
+      cancelledIds.get(key)?.delete(item.id);
       item.reject(new Error("任务已取消：前置任务已被取消"));
 
       continue;
     }
+
+    // 在调用任务函数前登记 ID，任务函数内部同步提交的新防抖调用也能找到当前任务。
+    runningIds.add(item.id);
 
     try {
       // eslint-disable-next-line no-await-in-loop
@@ -207,35 +150,30 @@ const processQueue = async (key: string): Promise<void> => {
       }
     } catch (error) {
 
-      // 检查是否被取消 (出错后)
-      // 原实现会在已取消时静默忽略错误，这会让外部 Promise 永久 pending。
-      // 任务取消后自身抛错时也必须 reject，避免调用方永久等待。
+      // 执行中收到取消信号时，调用方收到取消错误，否则收到任务自身的错误。
       item.reject(isCancelled(key, item.id) ? new Error("任务已取消") : error);
+    } finally {
+
+      // 等结果或错误已交给调用方后，再清除本任务的运行记录和取消标记。
+      runningIds.delete(item.id);
+      cancelledIds.get(key)?.delete(item.id);
     }
   }
 
   // 处理完成，清理状态
-  runningTaskIds.delete(key);
   processing.set(key, false);
   checkAndCleanQueue(key);
 };
 
 /**
- * 执行单个任务 (用于防抖模式)
+ * 防抖计时结束后执行任务。计时期间被替换的任务由提交新任务时拒绝。
  */
 const executeTask = async <T>(
   key: string,
-  item: IQueueItem<T>
+  item: IQueueItem<T>,
+  runningIds: Set<symbol>
 ): Promise<void> => {
-  runningTaskIds.set(key, item.id);
-
-  if (isCancelled(key, item.id)) {
-    item.reject(new Error("任务已取消"));
-    runningTaskIds.delete(key);
-    checkAndCleanQueue(key);
-
-    return;
-  }
+  runningIds.add(item.id);
 
   try {
     const result = await item.task();
@@ -247,18 +185,13 @@ const executeTask = async <T>(
     }
   } catch (error) {
 
-    // 检查是否被取消 (出错后)
-    // 原实现会在已取消时静默忽略错误，这会让外部 Promise 永久 pending。
-    // 防抖任务取消后自身抛错时也必须 reject，避免调用方永久等待。
+    // 任务自身抛错时也检查取消标记，保证已取消的调用以取消错误结束。
     item.reject(isCancelled(key, item.id) ? new Error("任务已取消") : error);
   } finally {
-    runningTaskIds.delete(key);
 
-    // 执行完后清除 pending 记录 (虽然在开始执行前其实已经不在 pending 里了，但为了保险)
-    if (pendingDebounceItem.get(key)?.id === item.id) {
-      pendingDebounceItem.delete(key);
-    }
-
+    // 只清理当前任务的 ID。若更新的任务已开始，它的记录仍需保留给下一次取消。
+    runningIds.delete(item.id);
+    cancelledIds.get(key)?.delete(item.id);
     checkAndCleanQueue(key);
   }
 };
@@ -320,16 +253,15 @@ export default function queue<T = unknown>(
       debounceTime = DEFAULT_DEBOUNCE_TIME;
     }
 
-    // 初始化取消集合
-    if (!cancelledIds.has(key)) {
-      cancelledIds.set(key, new Set());
-    }
+    // 串行执行器和防抖定时器共享同一个集合，取消时可以看到两种模式下的运行中任务。
+    const runningIds = runningTaskIds.get(key) ?? new Set<symbol>();
+
+    runningTaskIds.set(key, runningIds);
 
     if (isDebounceMode) {
 
-      // 防抖模式：
-      // 1. 标记之前的任务为取消 (包括正在 pending 的和正在执行的)
-      markPreviousAsCancelled(key, id);
+      // 先取消旧任务，再启动新任务的计时，当前任务因此不会被本次取消标记命中。
+      markPreviousAsCancelled(key);
 
       const item: IQueueItem<T> = {
         id,
@@ -338,21 +270,18 @@ export default function queue<T = unknown>(
         reject
       };
 
-      // 2. 设置定时器
       item.timer = setTimeout(() => {
 
-        // 定时器结束，执行任务
-        // 从 pending 中移除 (因为它即将开始执行)
+        // 只有仍被登记为等待中的任务才能从计时状态转入运行状态。
         if (pendingDebounceItem.get(key)?.id !== id) {
           return;
         }
 
         pendingDebounceItem.delete(key);
-        executeTask(key, item);
+        executeTask(key, item, runningIds);
       }, debounceTime);
 
-      // 3. 存入 pending
-      // 类型兼容修正: 使 resolve 和 reject 适配 unknown
+      // 注册下一次防抖调用可以替换的任务。共享 Map 用 unknown 容纳不同的结果类型。
       pendingDebounceItem.set(key, {
         ...item,
         resolve: (value: unknown) => {
@@ -380,7 +309,7 @@ export default function queue<T = unknown>(
         reject
       });
 
-      processQueue(key);
+      processQueue(key, runningIds);
     }
   });
 }

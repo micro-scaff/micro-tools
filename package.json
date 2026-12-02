@@ -37,7 +37,7 @@
     "build:check": "pnpm --filter \"./packages-**\" --workspace-concurrency=1 build && pnpm --filter \"./packages-**/**\" --workspace-concurrency=1 build && pnpm --filter \"./envs\" --workspace-concurrency=1 build",
     "lint:md": "markdownlint-cli2 ./packages-**/**/*.md",
     "lint:cspell": "cspell lint **/*.ts **/README.md **/*.tsx **/*.vue --no-progress",
-    "lint:PkgJson": "npmPkgJsonLint \"./packages-**/**/package.json\"",
+    "lint:PkgJson": "npmPkgJsonLint --ignorePath .npmpackagejsonlintrc-ignore \"./packages-**/**/package.json\"",
     "lint:depcheck": "depcheck",
     "lint:css": "stylelint \"./packages-**/**/*.{tsx,css,vue,jsx}\" --fix",
     "lint:eslint": "node --max-old-space-size=8192 ./node_modules/eslint/bin/eslint.js \"./packages-**/**/*.{js,ts,vue,tsx,jsx}\" --cache --cache-location node_modules/.cache/eslint/",

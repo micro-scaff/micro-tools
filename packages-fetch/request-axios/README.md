@@ -318,6 +318,8 @@ client.upload<T>(url: string, data: UploadData, config?: RequestClientConfig): P
 client.download<T>(url: string, config?: RequestClientConfig): Promise<T>
 ```
 
+PUT 直传默认根据文件类型设置 `Content-Type`，文件类型为空时使用 `application/octet-stream`。需要设置对象 ACL 时，通过 `config.headers` 显式传入 `x-amz-acl`。
+
 ### RequestClientConfig 详解
 
 | 参数 | 类型 | 默认值 | 描述 |

@@ -153,6 +153,8 @@ pnpm run lint:css
 pnpm run lint:eslint
 ```
 
+`lint:PkgJson` 和提交钩子共用 [`.npmpackagejsonlintrc-ignore`](./.npmpackagejsonlintrc-ignore)，让全量检查和提交时的检查都按同一规则跳过私有示例包等目录。
+
 `pnpm run boot` 会先清理依赖、pnpm 本地存储和构建产物，再重新安装和构建。普通安装请使用 `pnpm install`；只有需要完全重建环境时才使用 `pnpm run boot`。
 
 ## 仓库结构

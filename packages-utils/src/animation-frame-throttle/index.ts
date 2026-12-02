@@ -27,13 +27,19 @@ export default function animationFrameThrottle<T extends TFunctionArgs>(fn: T): 
       return undefined as unknown as ReturnType<T>;
     }
 
+    // 从预约动画帧到回调结束期间持有锁，同一时间只允许一个回调等待或执行。
     isLocked = true;
 
-    // window.requestAnimationFrame 用于在下一次浏览器重绘之前调用指定的函数
     window.requestAnimationFrame(() => {
-      // eslint-disable-next-line unicorn/no-this-outside-of-class
-      fn.apply(this, args);
-      isLocked = false;
+      try {
+        // eslint-disable-next-line unicorn/no-this-outside-of-class
+        fn.apply(this, args);
+      } finally {
+
+        // 回调抛错时仍要释放锁，否则后续调用会一直被上面的判断拦截。
+        // finally 只做清理，回调的异常会继续交给浏览器处理。
+        isLocked = false;
+      }
     });
 
     return undefined as unknown as ReturnType<T>;

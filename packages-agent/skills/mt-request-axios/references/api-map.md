@@ -77,6 +77,6 @@ import RequestClient from "@mt-kit/request-axios";
 
 - `upload<T>(url, data, config?)` 的 `data` 必须包含 `file` 字段。
 - `upload` 默认用 `post` 和 `FormData`；`config.method: "put"` 时直接上传文件内容。
-- PUT 直传会默认加 `x-amz-acl: public-read` 和文件 `Content-Type`，适合签名 URL 类场景。
+- PUT 直传默认根据文件类型设置 `Content-Type`。需要设置对象 ACL 时，通过 `config.headers` 显式传入 `x-amz-acl`。
 - `download<T>(url, config?)` 默认 `method: "get"`、`responseReturn: "body"`、`responseType: "blob"`。
 - `download` 需要完整响应时传 `responseReturn: "raw"`。
