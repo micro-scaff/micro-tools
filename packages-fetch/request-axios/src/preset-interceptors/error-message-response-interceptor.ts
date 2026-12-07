@@ -1,104 +1,90 @@
+/**
+ * 引入用于创建实例和识别取消的 Axios 接口。
+ */
 import axios from "axios";
 
-import {
-  Field
-} from "../enum";
-import {
+/**
+ * 从 `../request-client` 导入负责请求配置、拦截器注册和文件传输的客户端。
+ * 从 `../types` 导入错误提示文案的配置类型、接收提示文案和原始错误的回调类型、响应拦截器的回调配置类型。
+ * 从 `./get-error-message` 导入根据错误原因和用户配置选择提示文案。
+ */
+import type {
   RequestClient
 } from "../request-client";
-import {
-  ResponseInterceptorConfig,
-  ErrorMessageResponseInterceptorOptions
+import type {
+  ErrorMessageResponseInterceptorOptions,
+  MakeErrorMessageFn,
+  ResponseInterceptorConfig
 } from "../types";
+import getErrorMessage from "./get-error-message";
 
+/**
+ * 定义错误提示预设接受的回调和兼容选项。
+ */
 interface IExtendOptions {
+
+  /**
+   * 保留旧版允许传入客户端的公开选项。
+   */
   client?: RequestClient;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  errorFn: (message: string, error: Error | any) => void;
+
+  /**
+   * 接收提示文案和原始错误的回调。
+   */
+  errorFn: MakeErrorMessageFn;
+
+  /**
+   * 允许为不同错误场景覆盖提示文案。
+   */
   options?: ErrorMessageResponseInterceptorOptions;
 }
 
-const errorMessageResponseInterceptor = ({
-  client,
+/**
+ * 创建负责通知调用方的响应失败回调。
+ */
+export default function errorMessageResponseInterceptor({
+
+  /**
+   * 取得调用方的错误提示处理函数。
+   */
   errorFn,
+
+  /**
+   * 未传提示配置时使用内置文案。
+   */
   options = {}
-}: IExtendOptions): ResponseInterceptorConfig => {
+}: IExtendOptions): ResponseInterceptorConfig {
+
+  /**
+   * 仅注册负责错误提示的拒绝回调。
+   */
   return {
+
+    /**
+     * 收到原始错误后决定是否调用提示回调。
+     */
     rejected: (error): Promise<never> => {
+
+      /**
+       * 取消属于主动停止操作，直接传播取消错误。
+       */
       if (axios.isCancel(error)) {
+
+        /**
+         * 让错误以原引用继续传递到后续拦截器或调用方。
+         */
         return Promise.reject(error);
       }
 
-      const err: string = error?.toString?.() ?? "";
+      /**
+       * 向调用方交付解析后的提示文案以及原错误引用。
+       */
+      errorFn?.(getErrorMessage(error, options), error);
 
-      let errMsg = "";
-
-      const {
-        message
-      } = options;
-
-      if (err?.includes("Network Error")) {
-        errMsg = message?.networkErrorMsg || "网络异常，请检查您的网络连接后重试。";
-      } else if (error?.message?.includes?.("timeout")) {
-        errMsg = message?.timeoutMsg || "请求超时，请稍后重试。";
-      } else if (err?.includes("Request failed with status code 500")) {
-        errMsg = message?.serverErrorMsg || "服务器内部错误，请稍后重试。";
-      } else if (err?.includes("Request failed with status code 404")) {
-        errMsg = message?.notFoundMsg || "请求资源不存在，请稍后重试。";
-      }
-
-      if(client) {
-        client.errorQueue.push(() => {
-          return Promise.reject(error);
-        });
-      }
-
-      if (errMsg) {
-        errorFn?.(errMsg, error);
-
-        return Promise.reject(error);
-      }
-
-      let errorMessage: string;
-
-      const status = error?.[Field.DATA]?.[Field.CODE] ?? error?.status;
-
-      switch (status) {
-        case 400: {
-          errorMessage = message?.badRequestMsg || "请求错误，请检查您的输入并重试。";
-
-          break;
-        }
-        case 401: {
-          errorMessage = message?.unauthorizedMsg || "登录认证过期，请重新登录后继续。";
-
-          break;
-        }
-        case 403: {
-          errorMessage = message?.forbiddenMsg || "禁止访问，您没有权限访问此资源。";
-
-          break;
-        }
-        case 404: {
-          errorMessage = message?.notFoundMsg || "未找到，请求的资源不存在。";
-
-          break;
-        }
-        case 408: {
-          errorMessage = message?.requestTimeoutMsg || "请求超时，请稍后重试。";
-
-          break;
-        }
-        default: {
-          errorMessage = message?.defaultMsg || "";
-        }
-      }
-
-      errorFn?.(errorMessage, error);
-
+      /**
+       * 让错误以原引用继续传递到后续拦截器或调用方。
+       */
       return Promise.reject(error);
     }
   };
-};
-
-export default errorMessageResponseInterceptor;
+}

@@ -1,244 +1,189 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import axios, {
-  AxiosInstance,
-  AxiosResponse
-} from "axios";
-import {
-  defu as merge
-} from "defu";
-import qs from "qs";
 
-import {
+/**
+ * 引入独立的 Axios 请求实例类型。
+ */
+import type {
+  AxiosInstance
+} from "axios";
+
+/**
+ * 从 `../types` 导入带有包内扩展项的请求配置类型、创建请求客户端时使用的实例配置类型、请求拦截器的回调配置类型、响应拦截器的回调配置类型、由文件和附加字段组成的上传数据类型。
+ * 从 `../util` 导入绑定原型方法以支持解构调用。
+ * 从 `./config` 导入合并请求默认值并初始化 Axios 实例。
+ * 从 `./http` 导入组装 DELETE 请求、组装 GET 请求、组装 POST 请求、组装 PUT 请求、发起单次 Axios 请求并处理响应和重试。
+ * 从 `./interceptors` 导入将请求回调注册到 Axios、将响应回调注册到 Axios。
+ * 从 `./transfer` 导入创建使用统一请求流程的下载方法、支持选择 HTTP 方法的上传配置类型、按上传方法选择文件直传或表单上传。
+ */
+import type {
   RequestClientConfig,
   RequestClientOptions,
-  RequestResponse
+  RequestInterceptorConfig,
+  ResponseInterceptorConfig,
+  UploadData
 } from "../types";
 import {
-  transformResponse
-} from "../preset-interceptors/default-response-interceptor";
-import {
   bindMethods
-} from "../utils";
+} from "../util";
 import {
-  InterceptorManager,
-  FileDownloader,
-  FileUploader
-} from "./modules";
+  createAxiosInstance
+} from "./config";
+import {
+  deleteRequest,
+  get,
+  post,
+  put,
+  request
+} from "./http";
+import {
+  registerRequestInterceptor,
+  registerResponseInterceptor
+} from "./interceptors";
+import {
+  createDownload,
+  IUploadRequestConfig,
+  upload
+} from "./transfer";
 
 /**
- * 获取参数序列化函数
- * @param paramsSerializer - 参数序列化函数或字符串
- * @returns 参数序列化函数
- *
- * 参数序列化方式。预置的有
- * - brackets: ids[]=1&ids[]=2&ids[]=3
- * - comma: ids=1,2,3
- * - indices: ids[0]=1&ids[1]=2&ids[2]=3
- * - repeat: ids=1&ids=2&ids=3
+ * 对外提供统一的请求、拦截器注册和文件传输接口。
  */
-function getParamsSerializer(paramsSerializer: RequestClientOptions["paramsSerializer"]): RequestClientOptions["paramsSerializer"] {
-  if (typeof paramsSerializer === "string") {
-    switch (paramsSerializer) {
-      case "brackets": {
-        return (params: any) => {
-          return qs.stringify(params, {
-            arrayFormat: "brackets"
-          });
-        };
-      }
-      case "comma": {
-        return (params: any) => {
-          return qs.stringify(params, {
-            arrayFormat: "comma"
-          });
-        };
-      }
-      case "indices": {
-        return (params: any) => {
-          return qs.stringify(params, {
-            arrayFormat: "indices"
-          });
-        };
-      }
-      case "repeat": {
-        return (params: any) => {
-          return qs.stringify(params, {
-            arrayFormat: "repeat"
-          });
-        };
-      }
-      default: {
-        return paramsSerializer;
-      }
-    }
-  }
-
-  return paramsSerializer;
-}
-
-/**
- * 响应拦截器可能已经把 AxiosResponse 转换为业务数据，因此这里只处理仍保持
- * AxiosResponse 结构的结果。headers 是 AxiosResponse 的稳定字段，可降低普通业务对象误判概率。
- */
-const isRequestResponse = (response: unknown): response is RequestResponse => {
-  return Boolean(response &&
-    typeof response === "object" &&
-    "config" in response &&
-    "data" in response &&
-    "headers" in response &&
-    "status" in response);
-};
-
-class RequestClient {
+export default class RequestClient { /**
+   * 保存由当前客户端独占的 Axios 实例。
+   */
   private readonly instance: AxiosInstance;
 
-  public addRequestInterceptor: InterceptorManager["addRequestInterceptor"];
+  /**
+   * 以创建函数的结果类型保留下载方法的全部重载。
+   */
+  public download: ReturnType<typeof createDownload>;
 
-  public addResponseInterceptor: InterceptorManager["addResponseInterceptor"];
-
-  public download: FileDownloader["download"];
-
-  // 是否正在刷新token
+  /**
+   * 记录当前客户端是否正在刷新令牌。
+   */
   public isRefreshing = false;
 
-  // 刷新token队列
+  /**
+   * 保留旧版公开的令牌回调队列。
+   */
   public refreshTokenQueue: ((token: string) => void)[] = [];
 
   /**
-   * 同一刷新周期共享的 Promise。
-   * 所有 401 请求等待同一次刷新结果，避免队列在重试期间遗漏新请求。
+   * 同一刷新周期内，所有 401 请求等待同一个 Promise。
    */
   public refreshTokenPromise: Promise<string> | null = null;
 
+  /**
+   * 保留调用方可继续读写的旧版公开错误队列。
+   */
   public errorQueue: (() => void)[] = [];
 
-  public upload: FileUploader["upload"];
-
   /**
-   * 构造函数，用于创建Axios实例
-   * @param options - Axios请求配置，可选
+   * 接受实例级配置并组装公开方法。
    */
   constructor(options: RequestClientOptions = {}) {
 
-    // 合并默认配置和传入的配置
-    const defaultConfig: RequestClientOptions = {
-      headers: {
-        "Content-Type": "application/json;charset=utf-8"
-      },
-      responseReturn: "data",
-
-      // 默认超时时间（10 秒）
-      timeout: 10_000
-    };
-
-    const {
-      ...axiosConfig
-    } = options;
-
-    const requestConfig = merge(axiosConfig, defaultConfig);
-
-    requestConfig.paramsSerializer = getParamsSerializer(requestConfig.paramsSerializer);
-    this.instance = axios.create(requestConfig);
-
-    // bindMethods(this) 的作用是确保 RequestClient 实例的方法在调用时， this 始终指向实例本身，避免因上下文丢失导致的错误。这是 JavaScript/TypeScript 中处理 this 指向问题的常见做法
-    bindMethods(this);
-
-    // 实例化拦截器管理器
-    const interceptorManager = new InterceptorManager(this.instance);
-
-    this.addRequestInterceptor = interceptorManager.addRequestInterceptor.bind(interceptorManager);
-    this.addResponseInterceptor = interceptorManager.addResponseInterceptor.bind(interceptorManager);
-
-    // 实例化文件上传器
-    const fileUploader = new FileUploader(this);
-
-    this.upload = fileUploader.upload.bind(fileUploader);
-
-    // 实例化文件下载器
-    const fileDownloader = new FileDownloader(this);
-
-    this.download = fileDownloader.download.bind(fileDownloader);
-  }
-
-  /**
-   * DELETE请求方法
-   */
-  public delete<T = any, Q = any>(
-      url: string,
-      data?: Q,
-      config?: RequestClientConfig
-  ): Promise<T> {
-    return this.request<T>(url, {
-      ...config,
-      data,
-      method: "DELETE"
-    });
-  }
-
-  /**
-   * GET请求方法
-   */
-  public get<T = any, Q = any>(url: string, params?: Q, config?: RequestClientConfig): Promise<T> {
-    return this.request<T>(url, {
-      ...config,
-      params,
-      method: "GET"
-    });
-  }
-
-  /**
-   * POST请求方法
-   */
-  public post<T = any, Q = any>(
-      url: string,
-      data?: Q,
-      config?: RequestClientConfig
-  ): Promise<T> {
-    return this.request<T>(url, {
-      ...config,
-      data,
-      method: "POST"
-    });
-  }
-
-  /**
-   * PUT请求方法
-   */
-  public put<T = any, Q = any>(
-      url: string,
-      data?: Q,
-      config?: RequestClientConfig
-  ): Promise<T> {
-    return this.request<T>(url, {
-      ...config,
-      data,
-      method: "PUT"
-    });
-  }
-
-  /**
-   * 通用的请求方法
-   */
-  public async request<T>(
-      url: string,
-      config: RequestClientConfig
-  ): Promise<T> {
-    const response: AxiosResponse<T> | T = await this.instance({
-      url,
-      ...config,
-      ...(config.paramsSerializer && {
-        paramsSerializer: getParamsSerializer(config.paramsSerializer)
-      })
-    });
+    /**
+     * 根据调用方配置创建隔离的 Axios 实例。
+     */
+    this.instance = createAxiosInstance(options);
 
     /**
-     * 显式注册的响应拦截器已经返回业务数据时直接透传；否则执行默认转换。
-     * 不再捕获并只抛 response.data，HTTP 错误会保留完整 AxiosError 供调用方诊断。
+     * 让下载方法使用当前客户端的请求流程。
      */
-    return isRequestResponse(response)
-      ? transformResponse(response) as T
-      : response as T;
+    this.download = createDownload(this);
+
+    /**
+     * 绑定原型方法，使所有公开方法可以脱离实例调用。
+     */
+    bindMethods(this);
+  }
+
+  /**
+   * 允许调用方注册一组请求回调。
+   */
+  public addRequestInterceptor(config?: RequestInterceptorConfig): void {
+
+    /**
+     * 把请求回调写入当前客户端的拦截器链。
+     */
+    registerRequestInterceptor(this.instance, config);
+  }
+
+  /**
+   * 允许调用方以指定的响应体类型注册响应回调。
+   */
+  public addResponseInterceptor<T = any>(config?: ResponseInterceptorConfig<T>): void {
+
+    /**
+     * 通过包内注册逻辑接入当前 Axios 响应链。
+     */
+    registerResponseInterceptor(this.instance, config);
+  }
+
+  /**
+   * 发送 DELETE 请求，支持携带请求体。
+   */
+  public delete<T = any, Q = any>(url: string, data?: Q, config?: RequestClientConfig): Promise<T> {
+
+    /**
+     * 委托 DELETE 模块组装请求体和方法配置。
+     */
+    return deleteRequest<T, Q>(this, url, data, config);
+  }
+
+  /**
+   * 发送 GET 请求，可附带查询参数。
+   */
+  public get<T = any, Q = any>(url: string, params?: Q, config?: RequestClientConfig): Promise<T> {
+
+    /**
+     * 委托 GET 模块设置查询参数和方法配置。
+     */
+    return get<T, Q>(this, url, params, config);
+  }
+
+  /**
+   * 发送支持自定义请求体的 POST 请求。
+   */
+  public post<T = any, Q = any>(url: string, data?: Q, config?: RequestClientConfig): Promise<T> {
+
+    /**
+     * 委托 POST 模块把数据放入请求体。
+     */
+    return post<T, Q>(this, url, data, config);
+  }
+
+  /**
+   * 发送支持自定义请求体的 PUT 请求。
+   */
+  public put<T = any, Q = any>(url: string, data?: Q, config?: RequestClientConfig): Promise<T> {
+
+    /**
+     * 委托 PUT 模块传递请求体与调用方配置。
+     */
+    return put<T, Q>(this, url, data, config);
+  }
+
+  /**
+   * 提供通用请求入口，并让调用方声明预期结果类型。
+   */
+  public request<T>(url: string, config: RequestClientConfig): Promise<T> {
+
+    /**
+     * 交由请求模块执行 Axios 调用、响应转换和重试。
+     */
+    return request<T>(this.instance, url, config);
+  }
+
+  /**
+   * 提供同时支持表单和直传的上传入口。
+   */
+  public upload<T = any>(url: string, data: UploadData, config?: IUploadRequestConfig): Promise<T> {
+
+    /**
+     * 让上传模块按方法编码文件，并经由当前客户端发送。
+     */
+    return upload<T>(this, url, data, config);
   }
 }
-
-export default RequestClient;
