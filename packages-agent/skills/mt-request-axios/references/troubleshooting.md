@@ -1,73 +1,26 @@
 # 排错指南
 
-## 返回数据不是预期结构
+## 查询参数或配置没有生效
 
-先检查 `responseReturn`：
+检查参数位置。`get(url, { page: 1 }, { timeout: 3000 })` 直接传查询对象。`post`、`put` 和 `delete` 的第二个参数是请求体，仅传配置时用 `undefined` 占位。数组查询参数的预设见 [API 映射](api-map.md)。
 
-- 想拿完整响应：用 `raw`。
-- 想拿 body：用 `body`。
-- 想拿业务 data：用 `data`，并配置 `defaultResponseInterceptor` 的 `codeField`、`dataField`、`code`。
+## 响应结构或业务状态不符
 
-## 业务成功码不是 0
+检查 `responseReturn` 与拦截器注册顺序。完整响应使用 `raw`，完整响应体使用 `body`，业务数据使用 `data`。默认业务成功状态为 200，接口用 0 或自定义状态时配置 `code`。如果默认转换已经提取业务数据，后续成功回调会接收转换结果。用自定义拦截器修改 Axios 响应时，浅拷贝应保留原请求配置和响应头引用。
 
-配置：
+## 鉴权失败反复出现
 
-```ts
-defaultResponseInterceptor({
-  code: 200
-});
-```
+- 确认业务 401 使用 `data` 模式，并让默认响应转换位于鉴权回调之前。
+- 确认相关请求使用同一实例，且启用了 `enableRefreshToken`。同一客户端共用 `refreshTokenPromise`。
+- 检查刷新请求是否重复经过同一鉴权拦截器，以及请求拦截器是否重新写入旧令牌。鉴权回调使用新令牌重试一次。
+- 检查刷新失败及重试仍未授权时的重新认证逻辑。需要复现并发时，覆盖共享刷新中一个请求被取消、另一个继续重试的场景。
 
-或传函数：
+## 错误提示缺失或重复
 
-```ts
-defaultResponseInterceptor({
-  code: code => code === "SUCCESS"
-});
-```
+检查错误提示及鉴权拦截器的先后关系。错误提示放在鉴权之后，可避免把成功恢复的 HTTP 401 提前报告给用户。Axios 取消错误会跳过预设提示。普通错误由 `errorFn` 接收原错误，`errorQueue` 是兼容字段。
 
-## 401 后重复刷新 token
+## 文件上传下载
 
-`authenticateResponseInterceptor` 内部用 `client.isRefreshing` 和 `refreshTokenQueue` 防止重复刷新。排查：
-
-- `defaultResponseInterceptor` 是否在 `authenticateResponseInterceptor` 之前添加，以便业务 `code=401` 能被抛给认证拦截器。
-- 是否传入同一个 `client` 实例。
-- 是否开启 `enableRefreshToken`。
-- 是否设置了 `config.__isRetryRequest` 后仍重复触发。
-- `doRefreshToken` 失败时是否正确执行 `doReAuthenticate`。
-
-## 错误提示重复出现
-
-检查是否同时有：
-
-- 项目原有 axios interceptor。
-- `errorMessageResponseInterceptor`。
-- UI 框架全局错误提示。
-
-保留一个统一出口即可。
-
-## 上传失败
-
-检查：
-
-- `data.file` 是否存在。
-- POST 上传是否需要 `multipart/form-data`。
-- PUT 直传是否需要特定 headers，例如对象存储签名要求。
-- 大文件上传时优先考虑 PUT 直传。
-
-## 下载失败
-
-检查：
-
-- 是否设置 `responseType: "blob"`。
-- 是否需要 `responseReturn: "raw"` 获取 headers。
-- 是否用下载工具处理 Blob，例如 `downloadDataFile`。
-
-## 参数序列化不符合后端要求
-
-改用 `paramsSerializer`：
-
-- 数组参数需要 `ids[]=1&ids[]=2`：使用 `brackets`。
-- 后端要逗号：使用 `comma`。
-- 后端要下标：使用 `indices`。
-- 后端要重复 key：使用 `repeat`。
+- 上传时检查 `data.file`、服务端接受的 POST 表单或 PUT 直传方式，以及签名要求的请求头。PUT 发送原始文件字节，POST 编码其他表单字段。
+- `download` 已设置 `responseType: "blob"`。读取响应头时用 `raw`，文件内容取自 `response.data`。POST 下载的请求体放在 `config.data`。
+- 核对服务端实际响应类型和状态。如果 Blob 实际装着错误页或 JSON 错误体，检查响应状态、内容类型和服务端下载协议。

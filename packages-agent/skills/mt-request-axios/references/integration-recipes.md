@@ -1,78 +1,75 @@
 # 接入配方
 
-## 安装
+按[外部项目使用约定](external-usage.md)确认安装方式。示例地址和请求体按项目接口调整，后续示例使用这里创建的 `client`。
 
-```bash
-pnpm add @mt-kit/request-axios
-```
-
-非 pnpm 项目使用自己的包管理器。
-
-## 基础实例
+## 基础实例和请求
 
 ```ts
-import RequestClient from "@mt-kit/request-axios";
-
-const client = new RequestClient({
-  baseURL: "https://api.example.com",
-  timeout: 10_000,
-  responseReturn: "data",
-  paramsSerializer: "brackets"
-});
-
-const users = await client.get("/users");
-```
-
-## 类型使用
-
-```ts
-import RequestClient, {
-  type RequestClientOptions
-} from "@mt-kit/request-axios";
+import RequestClient, { type RequestClientOptions } from "@mt-kit/request-axios";
 
 const options: RequestClientOptions = {
-  baseURL: "/api"
+  baseURL: "/api",
+  timeout: 10_000,
+  paramsSerializer: "brackets"
 };
-
 const client = new RequestClient(options);
+
+/**
+ * 第二个参数直接传查询对象，第三个参数传单次请求配置。
+ */
+const users = await client.get<{ id: number }[]>("/users", { page: 1 }, { timeout: 3000 });
+
+/**
+ * DELETE 的查询参数放在配置中，第二个参数留给请求体。
+ */
+await client.delete("/users/42", undefined, { params: { notify: true } });
 ```
 
-## 上传文件
+## 上传和下载
 
 ```ts
-await client.upload("/upload", {
-  file,
-  bizType: "avatar"
-});
-```
+function uploadAvatar(file: File) {
+  return client.upload("/upload", { file, bizType: "avatar" });
+}
 
-PUT 直传：
+/**
+ * 第三方签名 URL 使用独立客户端，按签名要求传入请求头。
+ */
+const uploadClient = new RequestClient();
+function uploadToSignedUrl(signedUrl: string, file: File, headers?: Record<string, string>) {
+  return uploadClient.upload(signedUrl, { file }, { method: "put", headers });
+}
 
-```ts
-await client.upload("/signed-url", {
-  file
-}, {
-  method: "put"
-});
-```
-
-## 下载文件
-
-```ts
 const blob = await client.download("/export");
-```
 
-如需完整响应：
-
-```ts
+/**
+ * POST 下载把请求体放在配置的 data 中。
+ */
 const response = await client.download("/export", {
+  method: "post",
+  data: { ids: [1, 2] },
   responseReturn: "raw"
 });
+
+const filenameHeader = response.headers["content-disposition"];
 ```
 
-## 外部项目检查清单
+## 取消请求
 
-- 从 `@mt-kit/request-axios` 包名导入。
-- 保留项目已有认证、错误提示、loading 机制，再逐步接入拦截器。
-- 后端响应结构不是 `{ code, data, message }` 时，要配置 `defaultResponseInterceptor`。
-- 文件上传下载不要复用普通 JSON headers。
+```ts
+import { axios } from "@mt-kit/request-axios";
+
+const controller = new AbortController();
+const pending = client.get("/users", undefined, { signal: controller.signal });
+controller.abort();
+
+try {
+  await pending;
+} catch (error) {
+  if (!axios.isCancel(error)) {
+    throw error;
+  }
+}
+```
+
+已有 Axios `CancelToken` 的接入可改用 `const source = axios.CancelToken.source()`，将 `{ cancelToken: source.token }` 传给同一配置参数，并调用 `source.cancel()`。

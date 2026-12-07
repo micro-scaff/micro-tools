@@ -70,12 +70,37 @@ const client = new RequestClient(options);
 
 ## API 参考
 
+### 包入口与公开类型
+
+| 导出 | 用途 |
+| --- | --- |
+| `RequestClient`（默认导出） | 通过 `new RequestClient(options?)` 创建独立实例。公开方法可从实例解构后调用。 |
+| `axios` | 包内使用的 Axios 接口，可通过 `axios.isCancel`、`axios.isAxiosError` 识别错误，也可使用 `axios.CancelToken`。 |
+| `Field` | 业务字段名 `CODE = 'code'`、`DATA = 'data'`、`MESSAGE = 'message'`。 |
+| `Status` | 预设使用的 `StatusOk = 200` 和 `StatusUnauthorized = 401`。 |
+| `formatToken` | 格式化 Authorization 请求头值。 |
+| `defaultResponseInterceptor`、`authenticateResponseInterceptor`、`errorMessageResponseInterceptor` | 创建响应拦截器配置，通过 `addResponseInterceptor` 注册。 |
+
+| TypeScript 类型 | 用途 |
+| --- | --- |
+| `RequestClientOptions`、`RequestClientConfig<T>` | 实例配置和单次请求配置。配置泛型 `T` 表示请求体类型。 |
+| `RequestResponse<T>`、`HttpResponse<T>` | 完整 Axios 响应和业务响应体。前者的 `T` 是响应体类型，后者的 `T` 是 `data` 的类型。 |
+| `RequestInterceptorConfig`、`ResponseInterceptorConfig<T, R>` | 请求和响应拦截器回调。响应类型中的 `T` 是原始响应体类型，`R` 是成功回调的返回值类型。 |
+| `DefaultResponseInterceptorOptions` | 业务成功规则和数据提取配置。 |
+| `AuthenticateResponseInterceptorOptions`、`TAuthenticateResponseInterceptorOptions` | 鉴权工厂内层 `options` 的两个公开名称。 |
+| `ErrorMessageResponseInterceptorOptions`、`IErrorMessageResponseInterceptorOptions` | 错误提示工厂内层 `options` 的两个公开名称。 |
+| `MakeErrorMessageFn` | 接收提示文案和原始错误的回调类型。 |
+| `UploadData` | 上传数据，包含 `file: Blob \| File` 和可选的附加字段。 |
+| `RequestContentType` | 常用请求内容类型，包含 `application/json;charset=utf-8`、`application/octet-stream;charset=utf-8`、`application/x-www-form-urlencoded;charset=utf-8`、`multipart/form-data;charset=utf-8`。 |
+
 ### RequestClientOptions
 
-创建请求客户端时的配置选项，继承自 Axios 的 `CreateAxiosDefaults` 并扩展了以下选项：
+实例配置支持 Axios 的 `CreateAxiosDefaults`，包括 `baseURL`、`headers`、`timeout`、`validateStatus` 等。下表列出包内扩展项和设置了默认值的 Axios 选项。
 
 | 参数 | 类型 | 默认值 | 描述 |
 |------|------|--------|------|
+| `timeout` | `number`（毫秒） | `10000` | 请求超时。 |
+| `headers` | Axios 请求头配置 | `Content-Type: application/json;charset=utf-8` | 实例级请求头。上传方法会按传输方式设置自己的默认内容类型。 |
 | `responseReturn` | `'raw' \| 'body' \| 'data'` | `'data'` | 响应数据返回方式 |
 | `paramsSerializer` | `'brackets' \| 'comma' \| 'indices' \| 'repeat'` 或 Axios 的序列化函数、配置对象 | Axios 默认规则 | 参数序列化方式 |
 
@@ -98,7 +123,7 @@ const client = new RequestClient(options);
 
 #### formatToken
 
-格式化 Token 为标准的 Authorization 头格式。
+`formatToken(token?: string | null): string | null` 为非空令牌添加 `Bearer` 前缀和一个空格。省略令牌、传入 `null` 或空字符串时返回 `null`。
 
 ```ts
 import { formatToken } from '@mt-kit/request-axios';
@@ -115,6 +140,15 @@ const authHeader = formatToken(token);
  */
 const emptyToken = formatToken(null);
 ```
+
+### 自定义拦截器
+
+| 方法 | 回调 | 返回值 |
+| --- | --- | --- |
+| `addRequestInterceptor(config?: RequestInterceptorConfig)` | `fulfilled(config)` 接收 Axios 请求配置，应返回原配置、修改后的配置或对应 Promise。`rejected(error)` 处理传入请求链的错误。 | `void` |
+| `addResponseInterceptor<T>(config?: ResponseInterceptorConfig<T>)` | `fulfilled(response)` 可返回原始响应、转换后的结果或对应 Promise。`rejected(error)` 可返回恢复值，或抛出错误继续失败链。 | `void` |
+
+两个配置对象的 `fulfilled` 和 `rejected` 均可省略。响应回调按注册顺序执行，后续回调接收上一步的结果，因此默认响应转换后，后续成功回调可能直接收到业务数据。
 
 ### 内置拦截器
 
@@ -167,14 +201,24 @@ customClient.addResponseInterceptor(defaultResponseInterceptor({
 3. 仍在等待的请求收到新 Token 后更新 `Authorization`，重新发送原请求。
 4. 刷新失败、未启用刷新或重试仍未授权时，调用可选的 `doReAuthenticate`。
 
-工厂参数包括 `client`、`doRefreshToken` 和可选的 `doReAuthenticate`、`enableRefreshToken`、`formatToken`、`options`。公开类型 `AuthenticateResponseInterceptorOptions` 描述的是内层 `options`。
+| 工厂参数 | 必填 | 作用及默认行为 |
+| --- | --- | --- |
+| `client` | 是 | 发起原请求和重试的客户端。并发刷新按客户端实例共享。 |
+| `doRefreshToken` | 是 | `() => Promise<string>`，返回非空的新访问令牌。 |
+| `enableRefreshToken` | 否 | 默认 `false`。开启后，符合鉴权失败条件的请求可刷新并重试一次。 |
+| `doReAuthenticate` | 否 | `() => Promise<void>`，用于刷新失败、刷新关闭或重试仍未授权时的重新认证。 |
+| `formatToken` | 否 | `(token: string) => string \| null`。省略时将新令牌原样写入 `Authorization`。需要 Bearer 前缀时传入包导出的 `formatToken`。 |
+| `options.codeField` | 否 | 默认 `'code'`，用于读取前置拦截器抛出的业务响应体状态。标准 Axios HTTP 错误使用 HTTP 状态。 |
+| `options.code` | 否 | 默认 `401`，可传数字、字符串或 `(code: number \| string) => boolean`。 |
+
+公开类型 `AuthenticateResponseInterceptorOptions` 对应内层 `options`。等待共享刷新时，单个请求可通过自己的 `signal` 或 `cancelToken` 结束等待。
 
 ```ts
-import type { AuthenticateResponseInterceptorOptions } from '@mt-kit/request-axios';
+import { Field, Status, type AuthenticateResponseInterceptorOptions } from '@mt-kit/request-axios';
 
 const authOptions: AuthenticateResponseInterceptorOptions = {
-  codeField: 'code',
-  code: 401
+  codeField: Field.CODE,
+  code: Status.StatusUnauthorized
 };
 ```
 
@@ -184,7 +228,13 @@ const authOptions: AuthenticateResponseInterceptorOptions = {
 
 处理请求错误，生成友好的错误提示。
 
-工厂参数需要传入 `errorFn(message, error)`，可通过 `options.message` 覆盖提示文案。公开类型 `ErrorMessageResponseInterceptorOptions` 描述的是内层 `options`。`client` 为可选兼容参数。
+| 工厂参数 | 必填 | 作用 |
+| --- | --- | --- |
+| `errorFn` | 是 | `MakeErrorMessageFn`，接收文案和原始错误。回调后，请求仍以该错误拒绝。 |
+| `options.message` | 否 | 覆盖下方示例所列的各类提示。`defaultMsg` 用于未匹配的错误，省略时文案为空字符串。 |
+| `client` | 否 | 旧调用方可继续传入的客户端参数。错误提示通过回调交付。 |
+
+公开类型 `ErrorMessageResponseInterceptorOptions` 对应内层 `options`。
 
 **错误处理逻辑：**
 
@@ -242,14 +292,26 @@ interface HttpMethods {
 }
 ```
 
-需要使用其他 Axios 支持的 HTTP 方法时，通过 `request(url, { method })` 指定方法。
+需要使用其他 Axios 支持的 HTTP 方法时，可通过 `request` 指定 `method`、`data` 和 `params`。
+
+```ts
+await client.request<{ id: number }>('/api/users/42', {
+  method: 'PATCH',
+  data: { name: 'Jane' },
+  params: { notify: true }
+});
+```
+
+本节示例使用[基础配置](#基础配置)创建的 `client`。
 
 ### 文件操作
 
-- `upload<T>(url, { file, ...fields }, config?)` 默认用 `POST` 发送 `FormData`，也支持 `{ method: 'put' }` 直传文件。
-- `download<T = Blob>(url, config?)` 支持 `get` 和 `post`。默认返回文件内容，指定 `{ responseReturn: 'raw' }` 时返回 `RequestResponse<T>`。
+| 方法 | 参数 | 返回 |
+| --- | --- | --- |
+| `upload<T>(url, data, config?)` | `data.file` 必须为 `File` 或 `Blob`。配置支持 `method: 'post' \| 'put'`，默认 `'post'`，可传 `headers`、`onUploadProgress` 等请求选项。 | `Promise<T>`，按普通请求的响应模式处理。 |
+| `download<T = Blob>(url, config?)` | 默认 `method: 'get'`，也可用 `'post'`。查询参数用 `config.params`，POST 请求体用 `config.data`，进度回调用 `onDownloadProgress`。响应类型固定为 `blob`。 | 默认或显式传 `responseReturn: 'body'` 时返回 `Promise<T>`。传 `'raw'` 时返回 `Promise<RequestResponse<T>>`。 |
 
-PUT 直传默认按文件类型设置 `Content-Type`，文件类型为空时使用 `application/octet-stream`。签名 URL 需要的额外请求头可通过 `config.headers` 传入。
+POST 上传用 `FormData` 发送文件和附加字段，数组字段按 `tags[0]`、`tags[1]` 的形式展开。PUT 仅将文件作为请求体，默认按文件类型设置 `Content-Type`，类型为空时使用 `application/octet-stream`。调用方可在 `config.headers` 中传入签名要求的请求头。
 
 ### RequestClientConfig 详解
 
@@ -260,6 +322,15 @@ PUT 直传默认按文件类型设置 `Content-Type`，文件类型为空时使�
 
 - 单次请求配置支持 [AxiosRequestConfig](https://axios-http.com/zh/docs/req_config) 的选项，并覆盖对应的实例默认值。
 - 通过快捷方法仅传请求配置时，用 `undefined` 占据第二个参数，例如 `client.get('/users', undefined, { timeout: 3000 })`。
+
+### 公开状态字段
+
+| 字段 | 初始值 | 用途 |
+| --- | --- | --- |
+| `isRefreshing` | `false` | 表示当前客户端是否正在刷新令牌。 |
+| `refreshTokenPromise` | `null` | 当前客户端的共享刷新任务，刷新结束后复位。 |
+| `refreshTokenQueue` | `[]` | 兼容旧调用方的字段。并发请求等待共享 Promise。 |
+| `errorQueue` | `[]` | 兼容旧调用方的字段，可由调用方管理。预设错误提示通过 `errorFn` 通知。 |
 
 ## 使用示例
 
@@ -354,6 +425,13 @@ const results = await client.get('/api/users/search', {
   limit: 10,
   keyword: 'john'
 }, { timeout: 3000 });
+
+/**
+ * 同一个实例可为单次请求覆盖数组编码方式。
+ */
+const selected = await client.get('/api/users', { ids: [1, 2] }, {
+  paramsSerializer: 'repeat'
+});
 ```
 
 ### 上传与下载

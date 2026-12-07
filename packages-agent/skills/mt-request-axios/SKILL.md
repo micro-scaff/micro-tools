@@ -1,36 +1,14 @@
 ---
 name: mt-request-axios
-description: 当需要在内部或外部项目中接入、使用、定制或排查 @mt-kit/request-axios 时使用。覆盖 RequestClient、get/post/put/delete/request、responseReturn、paramsSerializer、请求/响应拦截器、默认响应处理、错误提示、401 token 刷新、文件上传下载和 axios 兼容问题。
+description: 在内部或外部项目接入、定制或排查 @mt-kit/request-axios。适用于 RequestClient 调用、响应模式、查询参数序列化、拦截器、401 令牌刷新、取消和文件传输。
 ---
 
 # MT Request Axios
 
-## 快速开始
+先查看目标项目已安装的版本、请求封装和实际接口响应。通过 `@mt-kit/request-axios` 包入口导入。接入时优先沿用已有认证、错误提示和请求配置，按一个接口或模块验证。
 
-使用本 skill 处理 `@mt-kit/request-axios`。它是基于 Axios 的请求客户端封装，提供统一请求方法、响应处理、错误提示、token 刷新、上传下载和类型定义。
-
-先判断任务类型：
-
-- 新项目接入请求客户端：读 `integration-recipes.md`。
-- 查 API 和导出：读 `api-map.md`。
-- 配置响应处理、错误提示、token 刷新：读 `interceptor-recipes.md`。
-- 排查请求异常、返回结构、上传下载：读 `troubleshooting.md`。
-
-## 工作流程
-
-1. 外部项目先读取 `references/external-usage.md`，确认包管理器、运行目录和依赖安装位置。
-2. 检查目标项目是否已经使用 axios，以及是否有现存请求封装。
-3. 确认安装 `@mt-kit/request-axios`，外部项目从包名导入，不引用源码路径。
-4. 创建 `RequestClient` 实例，明确 `baseURL`、`timeout`、`responseReturn`、`paramsSerializer`。
-5. 按业务响应格式接入 `defaultResponseInterceptor`。
-6. 按认证需求接入 `authenticateResponseInterceptor`。
-7. 按 UI 提示机制接入 `errorMessageResponseInterceptor`。
-8. 对上传下载场景分别使用 `upload` 和 `download`，不要混用普通 JSON 请求配置。
-
-## 参考资料
-
-- `references/api-map.md`：导出 API、类型和请求方法。
-- `references/integration-recipes.md`：基础接入、实例创建和调用模板。
-- `references/interceptor-recipes.md`：内置拦截器配置模板。
-- `references/troubleshooting.md`：常见请求、响应、token、上传下载问题。
-- `references/external-usage.md`：外部项目使用本 skill 时的通用约定。
+- 查导出、方法签名或默认参数时，读 [API 映射](references/api-map.md)。
+- 接入实例、发送请求或上传下载时，读 [接入配方](references/integration-recipes.md)。
+- 配置成功校验、错误提示、鉴权刷新或取消等待时，读 [拦截器配方](references/interceptor-recipes.md)。
+- 排查已有调用时，读 [排错指南](references/troubleshooting.md)。
+- 在外部项目安装或排查工作区链接时，读 [外部项目使用约定](references/external-usage.md)。

@@ -4,7 +4,7 @@
 
 ## 基本原则
 
-- 优先读取目标项目自己的 `package.json`、锁文件、已有请求封装和 API 响应格式。
+- 优先读取目标项目自己的 `package.json`、锁文件、已有请求封装和 API 响应格式。若文档与调用结果有差异，核对当前安装版本的类型声明。
 - 从 npm 包名导入 `@mt-kit/request-axios`，不引用 `micro-tools` 仓库里的 `packages-fetch/request-axios/src`。
 - 不假设外部项目使用 pnpm、workspace、catalog 或本仓库脚本。
 - 不急着替换全部请求代码，先选择一个接口或一个业务模块做最小接入。
@@ -12,7 +12,7 @@
 
 ## 包管理器
 
-文档示例默认使用 pnpm。外部项目应换成项目已有包管理器：
+按目标项目的包管理器选择其中一条命令。
 
 ```bash
 npm install @mt-kit/request-axios
