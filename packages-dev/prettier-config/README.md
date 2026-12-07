@@ -29,7 +29,7 @@ yarn add -D prettier @mt-kit/prettier-config
 
 ### 基础配置
 
-创建 `.prettier.mjs` 文件：
+在项目根目录创建 `prettier.config.mjs`。
 
 ```js
 export { default } from "@mt-kit/prettier-config";
@@ -57,16 +57,25 @@ export { default } from "@mt-kit/prettier-config";
 "@mt-kit/prettier-config"
 ```
 
+#### 使用 Tailwind CSS 类名排序
+
+使用 Node.js 20.19 或更高版本，并在 Prettier 配置中引用 `/default`。
+
+```js
+export { default } from "@mt-kit/prettier-config/default";
+```
+
 ## 💡 推荐配置
 
-> 建议配合 [@mt-kit/eslint-config](https://www.npmjs.com/package/@mt-kit/eslint-config) 一起使用，确保代码风格的一致性。
+与 `@mt-kit/eslint-config` 一起使用时，由 ESLint 格式化 JavaScript、TypeScript、JSX、TSX 和 Vue。用 `.prettierignore` 限定 Prettier 的文件范围。
 
 ## 📁 忽略文件配置
 
-### 创建 .prettierignore 文件
+### 仅使用 Prettier 格式化 JSON5
 
 ```.prettierignore
 **/*
+!*/
 !**/*.json5
 ```
 
@@ -179,7 +188,7 @@ export { default } from "@mt-kit/prettier-config";
 如果需要覆盖默认配置，可以创建自定义配置：
 
 ```js
-// .prettier.mjs
+// prettier.config.mjs
 import baseConfig from "@mt-kit/prettier-config";
 
 export default {
@@ -196,7 +205,7 @@ export default {
 为特定文件类型设置不同的配置：
 
 ```js
-// .prettier.mjs
+// prettier.config.mjs
 import baseConfig from "@mt-kit/prettier-config";
 
 export default {
@@ -264,7 +273,7 @@ npx prettier --check-config .
 
 **解决方案**:
 
-- 确保配置文件名称正确（`.prettier.mjs`, `.prettierrc.mjs`, `prettier.config.mjs`）
+- 确保配置文件名称正确（`.prettierrc.mjs` 或 `prettier.config.mjs`）
 - 检查文件路径是否正确
 - 重启 VS Code 或编辑器
 

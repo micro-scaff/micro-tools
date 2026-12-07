@@ -3,6 +3,8 @@ packages:
   - envs
 overrides:
   typescript: ^5.9.3
+  # Hooks 插件会加载 zod-validation-error/v4，v3.5.4 没有该入口。
+  "eslint-plugin-react-hooks>zod-validation-error": ^4.0.0
 catalog:
   "@ant-design/v5-patch-for-react-19": ^1.0.3
   "@changesets/cli": ^2.29.5
@@ -70,7 +72,7 @@ catalog:
   eslint-plugin-prettier: ^5.2.6
   eslint-plugin-react: ^7.37.5
   eslint-plugin-react-compiler: ^19.1.0-rc.2
-  eslint-plugin-react-hooks: ^5.2.0
+  eslint-plugin-react-hooks: ^7.1.1
   eslint-plugin-react-refresh: ^0.5.3
   eslint-plugin-regexp: ^3.1.1
   eslint-plugin-unicorn: ^69.0.0
@@ -110,7 +112,6 @@ catalog:
   stylelint: ^16.17.0
   stylelint-config-recess-order: ^6.0.0
   stylelint-config-recommended: ^16.0.0
-  stylelint-config-recommended-vue: ^1.6.0
   stylelint-config-standard: ^37.0.0
   stylelint-config-styled-components: ^0.1.1
   stylelint-order: ^6.0.4

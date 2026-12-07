@@ -1,4 +1,8 @@
 import {
+  defineConfig
+} from "eslint/config";
+
+import {
   javascript,
   command,
   comments,
@@ -16,11 +20,10 @@ import {
   prettier
 } from "./config/index.js";
 
-const DEFAULT = [
+const BASE = [
   javascript,
   command,
   comments,
-  ignores,
   importX,
   jsdoc,
   jsonc,
@@ -31,10 +34,28 @@ const DEFAULT = [
   prettier
 ].flat();
 
-const VUE = [
+const VUE_FILES = [
+  "**/*.vue"
+];
+
+const DEFAULT = defineConfig([
+  ignores,
+  {
+    ignores: VUE_FILES,
+    extends: BASE
+  }
+]);
+
+const VUE = defineConfig([
   DEFAULT,
-  vue
-].flat();
+  {
+    files: VUE_FILES,
+    extends: [
+      BASE,
+      vue
+    ]
+  }
+]);
 
 const REACT = [
   DEFAULT,

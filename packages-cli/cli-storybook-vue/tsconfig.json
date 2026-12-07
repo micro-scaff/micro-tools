@@ -1,8 +1,10 @@
 {
-  "extends": [
-    "@mt-kit/ts-config/vue.json",
-    "@mt-kit/ts-config/node.json"
-  ],
+  "extends": "@mt-kit/ts-config/vue.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "emitDeclarationOnly": false,
+    "noEmit": true
+  },
   "include": [
     "src",
     "src/**/*.ts",

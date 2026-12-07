@@ -1,3 +1,4 @@
 {
-  "extends": "@mt-kit/ts-config/node.json"
+  "extends": "@mt-kit/ts-config/node.json",
+  "include": ["src", "build.config.ts"]
 }

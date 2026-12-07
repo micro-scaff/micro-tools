@@ -17,6 +17,8 @@
 
 ### 安装
 
+需要 Node.js 22.13 以上的 22.x 版本，或 Node.js 24 及以上。使用 ESLint 10.4 及以上的 10.x 版本。配合 `@mt-kit/ts-config` 使用时，选择 TypeScript 5.9 或 6.0。
+
 ```bash
 # 使用 npm
 npm install -D eslint @mt-kit/eslint-config
@@ -80,7 +82,7 @@ export default [
 
 ## 💡 推荐配置
 
-> 建议配合 [@mt-kit/prettier-config](https://www.npmjs.com/package/@mt-kit/prettier-config) 一起使用，确保代码风格的一致性。
+> 配合 [@mt-kit/prettier-config](https://www.npmjs.com/package/@mt-kit/prettier-config) 使用时，将 JavaScript、TypeScript、JSX、TSX 和 Vue 的格式化交给 ESLint。
 
 ## 🛠️ 脚本配置
 
@@ -223,17 +225,18 @@ export default [
 
 | 插件名 | 版本 | 作用 |
 |--------|------|------|
-| `@eslint-react/eslint-plugin` | ^5.10.0 | React / JSX / DOM / Web API 规则 |
-| `eslint-plugin-react-hooks` | ^5.2.0 | React Hooks 正确使用检查 |
+| `@eslint-react/eslint-plugin` | ^5.10.0 | React、JSX、DOM 和 Web API 规则，以及其他 Hooks 检查 |
+| `eslint-plugin-react-hooks` | ^7.1.1 | React 官方 Hooks 调用顺序和依赖数组检查 |
 | `eslint-plugin-react-refresh` | ^0.5.3 | React Fast Refresh 组件导出检查 |
 | `eslint-plugin-react-compiler` | ^19.1.0-rc.2 | React Compiler 兼容性检查 |
+
+Hooks 调用规则 `react-hooks/rules-of-hooks` 按错误报告，依赖数组规则 `react-hooks/exhaustive-deps` 按警告报告。两个检查由官方插件统一提供，React Compiler 继续使用独立规则。
 
 ## 🎯 规则特性
 
 ### 代码风格
 
 - **缩进**: 2 空格缩进
-- **引号**: 单引号优先
 - **分号**: 自动添加分号
 - **换行**: 自动换行和格式化
 
@@ -241,7 +244,7 @@ export default [
 
 - **未使用变量**: 自动检测和移除
 - **导入顺序**: 自动排序和分组
-- **类型检查**: 严格的 TypeScript 类型检查
+- **TypeScript**: ESLint 检查语法和规则，编译器负责类型检查
 - **命名规范**: 统一的命名约定
 
 ### 最佳实践

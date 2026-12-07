@@ -1,6 +1,6 @@
 # @mt-kit/ts-config
 
-> 基于 TypeScript 5.x 的现代化 TypeScript 配置，支持多种框架和运行环境
+> TypeScript 共享配置，支持浏览器、Node.js、React 和 Vue 项目
 
 [![npm version](https://img.shields.io/npm/v/@mt-kit/ts-config.svg?style=for-the-badge&labelColor=2c3e50&color=3498db&logo=npm&logoColor=white)](https://www.npmjs.com/package/@mt-kit/ts-config)
 [![GitHub stars](https://img.shields.io/github/stars/micro-scaff/micro-tools?style=for-the-badge&labelColor=2c3e50&color=e74c3c&logo=github&logoColor=white)](https://github.com/micro-scaff/micro-tools/tree/main/packages-dev/ts-config)
@@ -38,20 +38,15 @@ yarn add -D typescript @types/node @mt-kit/ts-config
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@mt-kit/ts-config/base.json",
+  "compilerOptions": {
+    "outDir": "./dist"
+  },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]
 }
 ```
 
-### 初始化项目
-
-```bash
-# 初始化 TypeScript 配置
-npx tsc --init
-
-# 或者直接创建配置文件
-echo '{"extends": "@mt-kit/ts-config/base.json"}' > tsconfig.json
-```
+在项目自己的配置里用 `include` 指定源码目录，并为生成的声明文件设置本地 `outDir`。未设置 `include` 时，TypeScript 使用它的默认查找范围。未设置 `outDir` 时，声明文件会生成在源码旁边。
 
 ## ⚙️ 配置选项
 
@@ -59,7 +54,7 @@ echo '{"extends": "@mt-kit/ts-config/base.json"}' > tsconfig.json
 
 | 属性名 | 值 | 说明 |
 | -------- | ----- | ------ |
-| `target` | `"ES2022"` | 编译目标 ECMAScript 版本 |
+| `target` | `"ESNext"` | 编译目标 ECMAScript 版本 |
 | `module` | `"ESNext"` | 编译模块系统 |
 | `moduleResolution` | `"bundler"` | 模块解析策略 |
 | `strict` | `true` | 启用所有严格类型检查选项 |
@@ -67,10 +62,10 @@ echo '{"extends": "@mt-kit/ts-config/base.json"}' > tsconfig.json
 | `noImplicitOverride` | `true` | 禁止隐式覆盖父类方法 |
 | `noUnusedLocals` | `true` | 检查未使用的局部变量 |
 | `esModuleInterop` | `true` | 启用 ES 模块互操作性 |
-| `useUnknownInCatchVariables` | `true` | 将 catch 变量设为 unknown 类型 |
+| `useUnknownInCatchVariables` | `false` | catch 变量默认为 any 类型 |
 | `composite` | `true` | 启用项目编译 |
-| `declarationMap` | `true` | 生成声明文件的 sourcemap |
-| `inlineSources` | `true` | 将源文件嵌入 sourcemap 中 |
+| `declarationMap` | `false` | 关闭声明文件的 sourcemap |
+| `inlineSources` | `false` | 关闭在 sourcemap 中嵌入源文件 |
 | `isolatedModules` | `true` | 将每个文件作为独立模块编译 |
 | `skipLibCheck` | `true` | 跳过声明文件的类型检查 |
 | `noUnusedParameters` | `true` | 检查未使用的函数参数 |
@@ -78,21 +73,21 @@ echo '{"extends": "@mt-kit/ts-config/base.json"}' > tsconfig.json
 | `resolveJsonModule` | `true` | 允许导入 JSON 模块 |
 | `removeComments` | `false` | 不移除注释 |
 | `noImplicitThis` | `true` | 禁止隐式 any 类型的 this |
-| `verbatimModuleSyntax` | `true` | 使用字面模块语法 |
+| `verbatimModuleSyntax` | `false` | 使用 TypeScript 默认的模块转换 |
 | `useDefineForClassFields` | `true` | 使用 define 语义定义类字段 |
-| `lib` | `["ES2022"]` | 包含的库文件 |
-| `outDir` | `"./dist"` | 输出目录 |
+| `lib` | 继承 TypeScript 默认值 | 包含的库文件 |
+| `outDir` | 由项目设置 | 输出目录 |
 | `sourceMap` | `true` | 生成 sourcemap 文件 |
-| `allowJs` | `true` | 允许编译 JavaScript 文件 |
+| `allowJs` | 继承 TypeScript 默认值 | 是否纳入 JavaScript 文件 |
 | `forceConsistentCasingInFileNames` | `true` | 强制文件名大小写一致 |
 | `allowSyntheticDefaultImports` | `true` | 允许合成默认导入 |
 | `strictFunctionTypes` | `true` | 启用函数参数严格类型检查 |
 | `noImplicitAny` | `true` | 禁止隐式 any 类型 |
-| `paths` | `{}` | 模块路径映射配置 |
-| `types` | `["node"]` | 包含的类型声明文件 |
-| `emitDeclarationOnly` | `false` | 不仅生成声明文件 |
-| `files` | `[]` | 包含的特定文件列表 |
-| `include` | `["src/**/*"]` | 包含的文件模式 |
+| `paths` | 由项目设置 | 模块路径映射配置 |
+| `types` | 由环境预设或项目设置 | 包含的类型声明文件 |
+| `emitDeclarationOnly` | `true` | 只生成声明文件 |
+| `files` | 由项目设置 | 包含的特定文件列表 |
+| `include` | 由项目设置 | 包含的文件模式 |
 | `newLine` | `"lf"` | 指定换行符格式 |
 | `noErrorTruncation` | `true` | 禁止截断错误信息 |
 | `preserveConstEnums` | `true` | 保留 const 枚举 |
@@ -112,13 +107,14 @@ echo '{"extends": "@mt-kit/ts-config/base.json"}' > tsconfig.json
 | -------- | ----- | ------ |
 | `noEmit` | `true` | 禁止生成输出文件 |
 | `incremental` | `true` | 启用增量编译 |
-| `plugins` | `[{"name": "@vitejs/plugin-react"}]` | 使用 TypeScript 插件 |
+| `jsx` | `"react-jsx"` | 使用 React 自动 JSX 运行时 |
+| `plugins` | `[{"name": "next"}]` | 编辑器可加载已安装的 Next.js TypeScript 插件 |
 
 ### Node 配置 (node.json)
 
 | 属性名 | 值 | 说明 |
 | -------- | ----- | ------ |
-| `lib` | `["ES2022"]` | 仅包含 ESNext 库 |
+| `lib` | `["ESNext"]` | 使用 ESNext 库 |
 | `noEmit` | `true` | 禁止生成输出文件 |
 
 ## 📋 可用配置
@@ -143,7 +139,8 @@ echo '{"extends": "@mt-kit/ts-config/base.json"}' > tsconfig.json
   "extends": "@mt-kit/ts-config/base.json",
   "compilerOptions": {
     "target": "ES2020",
-    "module": "CommonJS",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "outDir": "./build",
     "rootDir": "./src"
   },
@@ -161,6 +158,7 @@ echo '{"extends": "@mt-kit/ts-config/base.json"}' > tsconfig.json
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@mt-kit/ts-config/base.json",
   "compilerOptions": {
+    "outDir": "./dist",
     "paths": {
       "@/*": ["./src/*"],
       "@/components/*": ["src/components/*"],
@@ -178,12 +176,17 @@ echo '{"extends": "@mt-kit/ts-config/base.json"}' > tsconfig.json
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@mt-kit/ts-config/app.json",
+  "compilerOptions": {
+    "outDir": "./dist"
+  },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]
 }
 ```
 
 ### Node.js 项目
+
+预设使用适合打包工具的 `bundler` 解析。直接由 Node.js 解析模块的项目可将 `module` 和 `moduleResolution` 同时设为 `NodeNext`。需要用 `tsc` 生成 JavaScript 时，将 `noEmit` 设为 `false` 并指定项目自己的 `outDir`。
 
 ```json
 {
@@ -210,6 +213,7 @@ echo '{"extends": "@mt-kit/ts-config/base.json"}' > tsconfig.json
 {
   "extends": "@mt-kit/ts-config/vue.json",
   "compilerOptions": {
+    "outDir": "./dist",
     "paths": {
       "@/*": ["./src/*"]
     }
@@ -218,6 +222,8 @@ echo '{"extends": "@mt-kit/ts-config/base.json"}' > tsconfig.json
   "exclude": ["node_modules", "dist"]
 }
 ```
+
+使用 `vue-tsc` 检查 `.vue` 单文件组件。仓库使用的 `vue-tsc` 3.3.12 已验证可搭配 TypeScript 5.9 和 6.0。React 和 Vue 源码共存时，分别设置 `tsconfig`，让两类源码各自使用对应的 JSX 配置。
 
 ## 📋 常用命令
 
@@ -232,22 +238,19 @@ npx tsc --watch
 
 # 编译并生成声明文件
 npx tsc --declaration
-
-# 编译特定文件
-npx tsc src/index.ts
 ```
 
 ### 类型检查
 
 ```bash
-# 仅进行类型检查，不生成文件
-npx tsc --noEmit
+# 检查类型。旧版 TypeScript 需要同时关闭 emitDeclarationOnly。
+npx tsc --noEmit --emitDeclarationOnly false
 
-# 检查特定文件
-npx tsc --noEmit src/**/*.ts
+# 检查 Vue 单文件组件
+npx vue-tsc --noEmit --emitDeclarationOnly false
 
 # 显示详细的错误信息
-npx tsc --noEmit --pretty
+npx tsc --noEmit --emitDeclarationOnly false --pretty
 ```
 
 ### 配置检查
@@ -257,7 +260,7 @@ npx tsc --noEmit --pretty
 npx tsc --showConfig
 
 # 验证配置文件
-npx tsc --noEmit --project tsconfig.json
+npx tsc --noEmit --emitDeclarationOnly false --project tsconfig.json
 ```
 
 ## ❓ 常见问题
@@ -327,20 +330,17 @@ node --max-old-space-size=4096 ./node_modules/.bin/tsc
 # 显示当前配置
 npx tsc --showConfig
 
-# 显示详细的编译信息
-npx tsc --verbose
+# 显示详细的构建信息
+npx tsc --build --verbose
 
 # 显示所有可能的错误
-npx tsc --noEmit --strict
+npx tsc --noEmit --emitDeclarationOnly false --strict
 ```
 
 ### 清理缓存
 
 ```bash
-# 清理 TypeScript 缓存
-rm -rf .tsbuildinfo
-
-# 重新编译
+# 清理构建输出和增量缓存
 npx tsc --build --clean
 ```
 
@@ -354,6 +354,6 @@ npx tsc --build --clean
 
 ## 📋 版本要求
 
-- **TypeScript**: >= 5.0.0 && < 6.0.0
-- **Node.js**: >= 16.0.0
-- **@types/node**: >= 18.0.0
+- **TypeScript** ≥ 5.0.0，预设可由 TypeScript 5、6 和 7 读取
+- **Node.js** 根据 TypeScript 和框架工具的版本要求选择
+- **@types/node** 根据项目的 Node.js 运行时版本选择

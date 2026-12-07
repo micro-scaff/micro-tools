@@ -125,7 +125,7 @@ export default [
   },
   {
     files: [
-      "**/*.{ts,tsx,mts,cts,vue}"
+      "**/*.{ts,tsx,mts,mtsx,cts,ctsx,vue}"
     ],
     rules: {
 
@@ -135,7 +135,7 @@ export default [
   },
   {
     files: [
-      "**/*.{js,mjs,cjs,jsx,mjsx,ts,tsx,mtsx,vue}"
+      "**/*.{js,mjs,cjs,jsx,mjsx,ts,tsx,mts,mtsx,cts,ctsx,vue}"
     ],
     ignores: [
       "eslint.config.js"

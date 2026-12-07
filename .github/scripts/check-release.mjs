@@ -1,6 +1,4 @@
-/**
-* eslint-disable no-await-in-loop -- 目录遍历、重试等待和分批请求按顺序执行，避免过量并发。
-*/
+/* eslint-disable no-await-in-loop -- 目录遍历、重试等待和分批请求按顺序执行，避免过量并发。 */
 
 import {
   appendFile,

@@ -4,6 +4,7 @@
   "compilerOptions": {
     "lib": ["ESNext"],
     "noEmit": true,
+    "emitDeclarationOnly": false,
     "types": ["node"]
   }
 }

@@ -1,6 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@mt-kit/ts-config/app.json",
+  "compilerOptions": {
+    "outDir": "./dist"
+  },
   "include": ["src"],
   "exclude": ["node_modules"]
 }

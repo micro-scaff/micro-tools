@@ -40,12 +40,8 @@ const javascript = {
         // 开启对JSX语法的支持
         jsx: true
       },
-      ecmaVersion: "latest",
-
-      // 表明代码是基于模块的形式
-      sourceType: "module"
-    },
-    sourceType: "module"
+      ecmaVersion: "latest"
+    }
   },
   linterOptions: {
 

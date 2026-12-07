@@ -21,7 +21,7 @@
   "explorer.fileNesting.expand": false,
   "stylelint.enable": true,
   "stylelint.packageManager": "pnpm",
-  "stylelint.validate": ["css", "less", "postcss", "scss", "vue", "html", "js", "jsx", "ts", "tsx"],
+  "stylelint.validate": ["css", "postcss", "vue"],
   "stylelint.customSyntax": "postcss-html",
   "stylelint.snippet": ["css", "less", "postcss", "scss", "vue", "html", "js", "jsx", "ts", "tsx"],
   "explorer.fileNesting.patterns": {

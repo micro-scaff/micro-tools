@@ -39,7 +39,7 @@
     "lint:cspell": "cspell lint **/*.ts **/README.md **/*.tsx **/*.vue --no-progress",
     "lint:PkgJson": "npmPkgJsonLint --ignorePath .npmpackagejsonlintrc-ignore \"./packages-**/**/package.json\"",
     "lint:depcheck": "depcheck",
-    "lint:css": "stylelint \"./packages-**/**/*.{tsx,css,vue,jsx}\" --fix",
+    "lint:css": "stylelint \"./packages-**/**/*.{css,vue}\" --fix",
     "lint:eslint": "node --max-old-space-size=8192 ./node_modules/eslint/bin/eslint.js . --cache --cache-location node_modules/.cache/eslint/",
     "lint:eslint:fix": "pnpm run lint:eslint --fix",
     "lint:prettier": "prettier \"./packages-**/**/*.json5\" --write || true",
@@ -78,17 +78,21 @@
     "typescript": "catalog:"
   },
   "engines": {
-    "node": ">=22.0.0",
+    "node": "^22.14.0 || >=24.0.0",
     "pnpm": ">=10.0.0"
   },
   "packageManager": "pnpm@10.10.0",
   "lint-staged": {
     "package.json": "npmPkgJsonLint --ignorePath .npmpackagejsonlintrc-ignore",
     "*.md": "markdownlint-cli2",
-    "*.{js,ts,vue,tsx,jsx}": [
+    "*.{js,ts,tsx,jsx}": [
       "eslint --fix"
     ],
-    "*.{jsx,tsx,css,vue}": "stylelint --fix"
+    "*.vue": [
+      "eslint --fix",
+      "stylelint --fix"
+    ],
+    "*.css": "stylelint --fix"
   },
   "config": {
     "commitizen": {

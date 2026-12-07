@@ -181,8 +181,8 @@ catalogs:
       specifier: ^19.1.0-rc.2
       version: 19.1.0-rc.2
     eslint-plugin-react-hooks:
-      specifier: ^5.2.0
-      version: 5.2.0
+      specifier: ^7.1.1
+      version: 7.1.1
     eslint-plugin-react-refresh:
       specifier: ^0.5.3
       version: 0.5.7
@@ -294,9 +294,6 @@ catalogs:
     stylelint-config-recommended:
       specifier: ^16.0.0
       version: 16.0.0
-    stylelint-config-recommended-vue:
-      specifier: ^1.6.0
-      version: 1.6.1
     stylelint-config-standard:
       specifier: ^37.0.0
       version: 37.0.0
@@ -348,6 +345,7 @@ catalogs:
 
 overrides:
   typescript: ^5.9.3
+  eslint-plugin-react-hooks>zod-validation-error: ^4.0.0
 
 importers:
 
@@ -720,7 +718,7 @@ importers:
         version: 19.1.0-rc.2(eslint@10.12.0(jiti@2.7.0))
       eslint-plugin-react-hooks:
         specifier: 'catalog:'
-        version: 5.2.0(eslint@10.12.0(jiti@2.7.0))
+        version: 7.1.1(eslint@10.12.0(jiti@2.7.0))
       eslint-plugin-react-refresh:
         specifier: 'catalog:'
         version: 0.5.7(eslint@10.12.0(jiti@2.7.0))
@@ -773,9 +771,6 @@ importers:
       stylelint-config-recommended:
         specifier: 'catalog:'
         version: 16.0.0(stylelint@16.26.1(typescript@5.9.3))
-      stylelint-config-recommended-vue:
-        specifier: 'catalog:'
-        version: 1.6.1(postcss-html@1.8.1)(stylelint@16.26.1(typescript@5.9.3))
       stylelint-config-standard:
         specifier: 'catalog:'
         version: 37.0.0(stylelint@16.26.1(typescript@5.9.3))
@@ -5454,11 +5449,11 @@ packages:
       eslint:
         optional: true
 
-  eslint-plugin-react-hooks@5.2.0:
-    resolution: {integrity: sha512-+f15FfK64YQwZdJNELETdn5ibXEUQmW1DZL6KXhNnc2heoy/sg9VJJeT7n8TlMWouzWqSWavFkIhHyIbIAEapg==}
-    engines: {node: '>=10'}
+  eslint-plugin-react-hooks@7.1.1:
+    resolution: {integrity: sha512-f2I7Gw6JbvCexzIInuSbZpfdQ44D7iqdWX01FKLvrPgqxoE7oMj8clOfto8U6vYiz4yd5oKu39rRSVOe1zRu0g==}
+    engines: {node: '>=18'}
     peerDependencies:
-      eslint: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0-0 || ^9.0.0
+      eslint: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0-0 || ^9.0.0 || ^10.0.0
 
   eslint-plugin-react-jsx@5.24.8:
     resolution: {integrity: sha512-TL47iU2wpWsgnelnobiWnL7vAMCk67SeSHt5aJ64OwEQ5HmLzN4YCoPfvIYT5ILs4Mi+EtirAWRlx4FpOMSurA==}
@@ -8574,24 +8569,10 @@ packages:
     peerDependencies:
       postcss: ^8.5.13
 
-  stylelint-config-html@2.0.0:
-    resolution: {integrity: sha512-Lk1NPEdUxzHkPv3ehktjpiOk4MPaqQ3H8fkvhxdWlQpaZCm9ze0SoMbRQLqkUxEMfPE1G9/x968uxm/+d2njoA==}
-    engines: {node: ^22.12 || >=24}
-    peerDependencies:
-      postcss-html: ^2.0.0
-      stylelint: '>=16.0.0'
-
   stylelint-config-recess-order@6.1.0:
     resolution: {integrity: sha512-0rGZgJQjUKqv1PXZnRJxr13f3hb3i2snx2nIL6luDWUf4nD3BAweB8noS7jdfBQ56HQG3RKSF0a+MAHfBGFxgw==}
     peerDependencies:
       stylelint: '>=16'
-
-  stylelint-config-recommended-vue@1.6.1:
-    resolution: {integrity: sha512-lLW7hTIMBiTfjenGuDq2kyHA6fBWd/+Df7MO4/AWOxiFeXP9clbpKgg27kHfwA3H7UNMGC7aeP3mNlZB5LMmEQ==}
-    engines: {node: ^12 || >=14}
-    peerDependencies:
-      postcss-html: ^1.0.0
-      stylelint: '>=14.0.0'
 
   stylelint-config-recommended@15.0.0:
     resolution: {integrity: sha512-9LejMFsat7L+NXttdHdTq94byn25TD+82bzGRiV1Pgasl99pWnwipXS5DguTpp3nP1XjvLXVnEJIuYBfsRjRkA==}
@@ -9474,6 +9455,12 @@ packages:
     engines: {node: '>=18.0.0'}
     peerDependencies:
       zod: ^3.24.4
+
+  zod-validation-error@4.0.2:
+    resolution: {integrity: sha512-Q6/nZLe6jxuU80qb/4uJ4t5v2VEZ44lzQjPDhYJNztRQ4wyWc6VF3D3Kb/fAuPetZQnhS3hnajCf9CsWesghLQ==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      zod: ^3.25.0 || ^4.0.0
 
   zod@3.25.76:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
@@ -13864,9 +13851,16 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-react-hooks@5.2.0(eslint@10.12.0(jiti@2.7.0)):
+  eslint-plugin-react-hooks@7.1.1(eslint@10.12.0(jiti@2.7.0)):
     dependencies:
+      '@babel/core': 7.29.7
+      '@babel/parser': 7.29.9
       eslint: 10.12.0(jiti@2.7.0)
+      hermes-parser: 0.25.1
+      zod: 4.6.5
+      zod-validation-error: 4.0.2(zod@4.6.5)
+    transitivePeerDependencies:
+      - supports-color
 
   eslint-plugin-react-jsx@5.24.8(eslint@10.12.0(jiti@2.7.0))(typescript@5.9.3):
     dependencies:
@@ -17272,23 +17266,10 @@ snapshots:
       postcss: 8.5.29
       postcss-selector-parser: 7.1.6
 
-  stylelint-config-html@2.0.0(postcss-html@1.8.1)(stylelint@16.26.1(typescript@5.9.3)):
-    dependencies:
-      postcss-html: 1.8.1
-      stylelint: 16.26.1(typescript@5.9.3)
-
   stylelint-config-recess-order@6.1.0(stylelint@16.26.1(typescript@5.9.3)):
     dependencies:
       stylelint: 16.26.1(typescript@5.9.3)
       stylelint-order: 6.0.4(stylelint@16.26.1(typescript@5.9.3))
-
-  stylelint-config-recommended-vue@1.6.1(postcss-html@1.8.1)(stylelint@16.26.1(typescript@5.9.3)):
-    dependencies:
-      postcss-html: 1.8.1
-      semver: 7.8.5
-      stylelint: 16.26.1(typescript@5.9.3)
-      stylelint-config-html: 2.0.0(postcss-html@1.8.1)(stylelint@16.26.1(typescript@5.9.3))
-      stylelint-config-recommended: 16.0.0(stylelint@16.26.1(typescript@5.9.3))
 
   stylelint-config-recommended@15.0.0(stylelint@16.26.1(typescript@5.9.3)):
     dependencies:
@@ -18378,6 +18359,10 @@ snapshots:
   zod-validation-error@3.5.4(zod@3.25.76):
     dependencies:
       zod: 3.25.76
+
+  zod-validation-error@4.0.2(zod@4.6.5):
+    dependencies:
+      zod: 4.6.5
 
   zod@3.25.76: {}
 

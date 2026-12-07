@@ -1,5 +1,8 @@
 {
   "extends": "@mt-kit/ts-config/base.json",
+  "compilerOptions": {
+    "outDir": "./dist"
+  },
   "include": [
     "src",
     "src/**/*.ts",

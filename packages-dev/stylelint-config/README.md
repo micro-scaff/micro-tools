@@ -1,6 +1,6 @@
 # @mt-kit/stylelint-config
 
-> 基于 Stylelint 16.x 的现代化 CSS 代码规范配置，支持多种框架和预处理器
+> 基于 Stylelint 16.x 的现代化 CSS 代码规范配置，支持 CSS、Vue 和 HTML 中的样式
 
 [![npm version](https://img.shields.io/npm/v/@mt-kit/stylelint-config.svg?style=for-the-badge&labelColor=2c3e50&color=3498db&logo=npm&logoColor=white)](https://www.npmjs.com/package/@mt-kit/stylelint-config)
 [![GitHub stars](https://img.shields.io/github/stars/micro-scaff/micro-tools?style=for-the-badge&labelColor=2c3e50&color=e74c3c&logo=github&logoColor=white)](https://github.com/micro-scaff/micro-tools/tree/main/packages-dev/stylelint-config)
@@ -19,13 +19,13 @@
 
 ```bash
 # 使用 npm
-npm install -D stylelint @mt-kit/stylelint-config
+npm install -D stylelint@16 prettier@3 @mt-kit/stylelint-config
 
 # 使用 pnpm
-pnpm add -D stylelint @mt-kit/stylelint-config
+pnpm add -D stylelint@16 prettier@3 @mt-kit/stylelint-config
 
 # 使用 yarn
-yarn add -D stylelint @mt-kit/stylelint-config
+yarn add -D stylelint@16 prettier@3 @mt-kit/stylelint-config
 ```
 
 ### 基础配置
@@ -46,8 +46,7 @@ export default {
     "node_modules/**",
     "dist/**",
     "**/*.md"
-  ],
-  root: true
+  ]
 };
 ```
 
@@ -68,8 +67,7 @@ export default {
     "dist/**",
     "**/*.jsx",
     "**/*.md"
-  ],
-  root: true
+  ]
 };
 ```
 
@@ -89,8 +87,7 @@ export default {
     "node_modules/**",
     "dist/**",
     "**/*.md"
-  ],
-  root: true
+  ]
 };
 ```
 
@@ -101,8 +98,7 @@ export default {
 ```js
 export default {
   extends: ["@mt-kit/stylelint-config"],
-  ignoreFiles: ["node_modules/**", "dist/**"],
-  root: true
+  ignoreFiles: ["node_modules/**", "dist/**"]
 };
 ```
 
@@ -166,7 +162,7 @@ CHANGELOG.md
 Thumbs.db
 ```
 
-> **注意**: `.stylelintignore` 文件的权重最高，会覆盖配置文件中的 `ignoreFiles` 设置。
+在消费项目中设置 `.stylelintignore` 或 `ignoreFiles`，并用命令行 glob 限定要检查的文件类型。共享配置中的相对忽略路径以共享配置文件所在的目录为基准。
 
 ## 🛠️ 脚本配置
 
@@ -184,10 +180,11 @@ Thumbs.db
     "fix": "stylelint '**/*.css' --fix"
   },
   "peerDependencies": {
-    "stylelint": ">=16.17.0"
+    "stylelint": "^16.16.0"
   },
   "devDependencies": {
     "@mt-kit/stylelint-config": "^X.Y.Z",
+    "prettier": "^3.0.0",
     "stylelint": "^16.17.0"
   }
 }
@@ -206,23 +203,14 @@ Thumbs.db
   "stylelint.packageManager": "pnpm",
   "stylelint.validate": [
     "css", 
-    "less", 
     "postcss", 
-    "scss", 
     "vue", 
-    "tsx", 
-    "jsx", 
     "html"
   ],
-  "stylelint.customSyntax": "postcss-html",
   "stylelint.snippet": [
     "css", 
-    "less", 
     "postcss", 
-    "scss", 
     "vue", 
-    "tsx", 
-    "jsx", 
     "html"
   ],
   "[css]": {
@@ -258,17 +246,15 @@ Thumbs.db
 |------|-----|------|
 | `extends` | `["@mt-kit/stylelint-config"]` | 继承基础配置 |
 | `ignoreFiles` | `["node_modules/**", "dist/**"]` | 忽略的文件模式 |
-| `root` | `true` | 标记为根配置文件 |
 
 ### 支持的文件类型
 
 - **CSS**: `.css`
-- **SCSS**: `.scss`
-- **Less**: `.less`
-- **PostCSS**: `.postcss`
-- **Vue**: `.vue` (单文件组件)
-- **React**: `.tsx`, `.jsx`
-- **HTML**: `.html`
+- **PostCSS**: 使用 CSS 语法的 `.postcss` 文件
+- **Vue**: Vue 预设检查 `.vue` 单文件组件中的样式块
+- **HTML**: Vue 预设检查 `.html` 中的样式块
+
+独立 SCSS、Less 和 JSX/TSX 内的 CSS-in-JS 需要在消费项目中配置相应的 `customSyntax` 或第三方预设。
 
 ### 框架特定配置
 
@@ -276,7 +262,7 @@ Thumbs.db
 |------|----------|----------|
 | `@mt-kit/stylelint-config` | 基础配置 | 普通项目 |
 | `@mt-kit/stylelint-config/vue` | Vue 配置 | Vue 项目 |
-| `@mt-kit/stylelint-config/react` | React 配置 | React 项目 |
+| `@mt-kit/stylelint-config/react` | React 配置 | React 项目的独立 CSS 文件 |
 
 ## 🔧 高级配置
 
@@ -307,22 +293,20 @@ export default {
     "no-duplicate-at-import-rules": true,
     "no-duplicate-selectors": true,
     "no-empty-source": true,
-    "no-extra-semicolons": true,
     "no-invalid-double-slash-comments": true
   },
-  ignoreFiles: ["node_modules/**", "dist/**"],
-  root: true
+  ignoreFiles: ["node_modules/**", "dist/**"]
 };
 ```
 
 ### 项目特定配置
 
-为特定文件类型设置不同的规则：
+为特定文件类型设置不同的规则。SCSS 示例需先安装 `postcss-scss`。
 
 ```js
 // stylelint.config.mjs
 export default {
-  extends: ["@mt-kit/stylelint-config"],
+  extends: ["@mt-kit/stylelint-config/vue"],
   overrides: [
     {
       files: ["**/*.vue"],
@@ -337,6 +321,7 @@ export default {
     },
     {
       files: ["**/*.scss"],
+      customSyntax: "postcss-scss",
       rules: {
         "at-rule-no-unknown": [
           true,
@@ -347,27 +332,22 @@ export default {
       }
     }
   ],
-  ignoreFiles: ["node_modules/**", "dist/**"],
-  root: true
+  ignoreFiles: ["node_modules/**", "dist/**"]
 };
 ```
 
 ### 与 Prettier 集成
 
-确保 Stylelint 和 Prettier 规则不冲突：
+预设已启用 `prettier/prettier`，会读取项目的 Prettier 配置和忽略规则。以下示例显式保留这条规则。
 
 ```js
 // stylelint.config.mjs
 export default {
-  extends: [
-    "@mt-kit/stylelint-config",
-    "stylelint-prettier/recommended"
-  ],
+  extends: ["@mt-kit/stylelint-config"],
   rules: {
     "prettier/prettier": true
   },
-  ignoreFiles: ["node_modules/**", "dist/**"],
-  root: true
+  ignoreFiles: ["node_modules/**", "dist/**"]
 };
 ```
 
@@ -393,7 +373,10 @@ npx stylelint '**/*.css' --formatter verbose
 
 ```bash
 # 自动修复可修复的问题
-npx stylelint '**/*.{css,scss,less,vue}' --fix
+npx stylelint '**/*.css' --fix
+
+# Vue 预设下同时修复组件样式和 HTML 样式块
+npx stylelint '**/*.{css,vue,html}' --fix
 
 # 修复特定文件
 npx stylelint 'src/styles/main.css' --fix
@@ -435,10 +418,7 @@ npx stylelint --config stylelint.config.mjs '**/*.css'
 ```js
 // stylelint.config.mjs
 export default {
-  extends: [
-    "@mt-kit/stylelint-config",
-    "stylelint-prettier/recommended"
-  ],
+  extends: ["@mt-kit/stylelint-config"],
   rules: {
     "prettier/prettier": true
   }

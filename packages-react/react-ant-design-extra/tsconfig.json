@@ -1,5 +1,9 @@
 {
   "extends":"@mt-kit/ts-config/react.json",
+  "compilerOptions": {
+    "jsx": "react",
+    "jsxImportSource": null
+  },
   "include": [
     "src",
     "src/**/*.ts",

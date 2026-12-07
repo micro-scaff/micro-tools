@@ -9,8 +9,8 @@
       "dom",
       "es2020"
     ],
-    "moduleResolution": "node",
     "noEmit": true,
+    "emitDeclarationOnly": false,
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "strict": true,
@@ -22,8 +22,8 @@
     "declaration": true,
     "skipLibCheck": true,
     "sourceMap": true,
-    "jsx": "react",
-    "outDir": "lib",
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
     "incremental": true,
     "plugins": [
       {

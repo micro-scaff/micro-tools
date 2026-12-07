@@ -3,7 +3,7 @@
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "strict": true,
     "declaration": true,
     "noImplicitOverride": true,
@@ -22,7 +22,6 @@
     "noImplicitThis": true,
     "verbatimModuleSyntax": false,
     "useDefineForClassFields": true,
-    "outDir": "dist",
     "sourceMap": true,
     "forceConsistentCasingInFileNames": true,
     "allowSyntheticDefaultImports": true,
@@ -34,13 +33,5 @@
     "preserveConstEnums": true,
     "stripInternal": true,
     "skipDefaultLibCheck": true
-  },
-  "files": [
-    "package.json"
-  ],
-  "exclude": [
-    "node_modules",
-    "**/node_modules/**",
-    "**/dist/**"
-  ]
+  }
 }

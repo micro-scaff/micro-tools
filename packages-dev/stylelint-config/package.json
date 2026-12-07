@@ -39,14 +39,13 @@
     "registry": "https://registry.npmjs.org"
   },
   "peerDependencies": {
-    "stylelint": ">=16.0.0"
+    "stylelint": "^16.16.0"
   },
   "dependencies": {
     "@stylistic/stylelint-plugin": "catalog:",
     "postcss-html": "catalog:",
     "stylelint-config-recess-order": "catalog:",
     "stylelint-config-recommended": "catalog:",
-    "stylelint-config-recommended-vue": "catalog:",
     "stylelint-config-standard": "catalog:",
     "stylelint-order": "catalog:",
     "stylelint-prettier": "catalog:"

@@ -1,8 +1,7 @@
+import * as tailwindcss from "prettier-plugin-tailwindcss";
+
 /**
- * Prettier 默认配置
- *
- * 注意：由于与 ESLint 规则存在冲突，大部分格式化规则已被注释
- * 建议使用 ESLint 的 @stylistic 规则进行代码格式化
+ * Prettier 配置，包含 Tailwind CSS 类名排序。
  *
  * 使用方法：
  * 1. 在项目根目录创建 .prettierrc.mjs
@@ -145,14 +144,9 @@ export default {
 
   // ===== 插件配置 =====
 
-  // 推荐插件配置
+  // Tailwind CSS 类名自动排序
   plugins: [
-
-    // Tailwind CSS 类名自动排序
-    "prettier-plugin-tailwindcss",
-
-    // JSX 格式化插件（实验性）
-    "@prettier/plugin-jsx"
+    tailwindcss
   ],
 
   // Tailwind CSS 插件配置

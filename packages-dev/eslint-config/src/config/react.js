@@ -1,6 +1,5 @@
-// React 官方规则（eslint-plugin-react-hooks 后面去要更新一下）
-import reactHooks from "eslint-plugin-react-hooks";
 import reactCompiler from "eslint-plugin-react-compiler";
+import reactHooks from "eslint-plugin-react-hooks";
 import eslintReact from "@eslint-react/eslint-plugin";
 import {
   reactRefresh
@@ -11,8 +10,6 @@ const REACT_FILES = [
 ];
 
 const REACT_RECOMMENDED_CONFIG = eslintReact.configs["recommended-typescript"] ?? eslintReact.configs.recommended;
-
-const REACT_HOOKS_RECOMMENDED_CONFIG = reactHooks.configs.flat?.recommended ?? reactHooks.configs.recommended;
 
 /**
  * React
@@ -45,7 +42,7 @@ export default {
     // React Compiler 官方规则
     "react-compiler": reactCompiler,
 
-    // React Hooks 官方规则
+    // React 官方 Hooks 规则
     "react-hooks": reactHooks,
 
     // React Fast Refresh 官方规则
@@ -58,8 +55,14 @@ export default {
   },
   rules: {
 
-    // 启用 @eslint-react 推荐的 React / JSX / DOM / Web API 规则
+    // 启用 @eslint-react 推荐的 React Hooks、JSX、DOM 和 Web API 规则
     ...REACT_RECOMMENDED_CONFIG.rules,
+
+    // 由官方插件检查 Hooks 调用顺序和依赖数组，避免同一问题重复报告
+    "@eslint-react/rules-of-hooks": "off",
+    "@eslint-react/exhaustive-deps": "off",
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "warn",
 
     "react-refresh/only-export-components": [
       "error",
@@ -70,9 +73,6 @@ export default {
 
     // React Compiler 编译兼容性检查
     "react-compiler/react-compiler": "error",
-
-    // React Hooks 官方推荐规则
-    ...REACT_HOOKS_RECOMMENDED_CONFIG.rules,
 
     // 禁止使用数组索引作为 key
     "@eslint-react/no-array-index-key": "error",
