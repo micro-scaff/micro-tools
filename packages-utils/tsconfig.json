@@ -2,11 +2,10 @@
   "compilerOptions": {
     "target": "es2019",               // 输出 ES6 模块
     "lib": ["esnext", "dom"],
-
-    "moduleResolution": "bundler",
-    "module": "ES6",               // ES6 ECMAScript 模块 / CommonJS CommonJS 模块
     "rootDir": "./src",
-    "outDir": "dist",
+
+    "module": "ES6",               // ES6 ECMAScript 模块 / CommonJS CommonJS 模块
+    "moduleResolution": "bundler",
     "paths": {
       "#/*": ["./src/*"]
     },
@@ -14,6 +13,8 @@
     "noImplicitThis": false,       // 取消 TypeScript 中 this 的隐式 any 类型报错
     "noUnusedLocals": true,
     "declaration": true,           // 生成 .d.ts 类型声明文件
+    "outDir": "dist",
+
     // "declarationMap": true,     // 生成 .d.ts.map 映射文件
     "sourceMap": true,             // 生成 .js.map 源映射文件
     "esModuleInterop": true,

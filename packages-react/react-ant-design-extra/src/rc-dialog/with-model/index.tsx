@@ -7,7 +7,6 @@ import {
 
 import Model, {
   DialogProps
-
 } from "../model";
 import Ui from "../ui";
 

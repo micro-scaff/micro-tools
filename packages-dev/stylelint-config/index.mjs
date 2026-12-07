@@ -81,7 +81,8 @@ export default {
       "always",
       {
         ignore: [
-          "after-comment", "first-nested"
+          "after-comment",
+          "first-nested"
         ]
       }
     ], // 规定规则前必须有空行，除了注释后面或第一个嵌套规则可以没有

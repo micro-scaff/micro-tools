@@ -14,7 +14,8 @@ export default {
           true,
           {
             ignorePseudoClasses: [
-              "global", "deep"
+              "global",
+              "deep"
             ]
           }
         ],

@@ -4,7 +4,7 @@ import pluginUnicorn from "eslint-plugin-unicorn";
 import pluginUnusedImports from "eslint-plugin-unused-imports";
 import globals from "globals";
 
-export default {
+const javascript = {
 
   // ignores: [
   //   "**/*.json"
@@ -800,3 +800,29 @@ export default {
     "unicorn/prefer-node-protocol": "off"
   }
 };
+
+export default [
+  javascript,
+  {
+    files: [
+      "**/*.{js,jsx,cjs,mjs}"
+    ],
+    rules: {
+
+      // 该插件会优先加载 TypeScript 的规则，导致 Espree 的运行时引用被误判成类型引用。
+      "unused-imports/no-unused-imports": "off",
+      "unused-imports/no-unused-vars": "off",
+      "no-unused-vars": [
+        "error",
+        {
+          args: "after-used",
+          argsIgnorePattern: "^_",
+          caughtErrors: "none",
+          ignoreRestSiblings: true,
+          vars: "all",
+          varsIgnorePattern: "^_"
+        }
+      ]
+    }
+  }
+];

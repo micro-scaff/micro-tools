@@ -1,9 +1,6 @@
-/*
- * 这两条规则只在本 CI 工具脚本中关闭：
- * 1. 当前 ESLint 对 .mjs 变量产生“仅作为类型使用”的误报。
- * 2. 目录遍历、重试等待和分批请求需要串行 await，避免过量并发。
- */
-/* eslint-disable unused-imports/no-unused-vars, no-await-in-loop */
+/**
+* eslint-disable no-await-in-loop -- 目录遍历、重试等待和分批请求按顺序执行，避免过量并发。
+*/
 
 import {
   appendFile,

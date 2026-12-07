@@ -1,8 +1,4 @@
 <script lang="ts" setup>
-import {
-  ref
-} from "vue";
-
 const {
   always = true
 } = defineProps<{
@@ -19,8 +15,6 @@ const emit = defineEmits<{
   scroll: [event: Event];
 }>();
 
-const scrollbarRef = ref<HTMLDivElement | null>(null);
-
 const handleScroll = (event: Event): void => {
   emit("scroll", event);
 };
@@ -28,7 +22,6 @@ const handleScroll = (event: Event): void => {
 </script>
 <template>
   <div
-    ref="scrollbarRef"
     class="scrollbar"
     :class="{
       'scrollbar-always': always

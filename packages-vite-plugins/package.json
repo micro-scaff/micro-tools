@@ -42,6 +42,7 @@
   },
   "devDependencies": {
     "@mt-kit/ts-config": "workspace:^",
+    "@types/node": "catalog:",
     "typescript": "catalog:",
     "unbuild": "catalog:",
     "vite": "catalog:"

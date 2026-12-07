@@ -3,19 +3,21 @@ import EsLint, {
   REACT
 } from "@mt-kit/eslint-config";
 import {
-  defineConfig
+  defineConfig,
+  globalIgnores
 } from "eslint/config";
 
 export default defineConfig([
+  globalIgnores([
+    ".pnpm-store/"
+  ]),
   {
     files: [
-      "**/*.?([cm])[t]s?(x)",
+      "**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}",
       "**/*.vue",
       "**/*.json",
       "**/*.json5",
-      "**/*.jsonc",
-      "**/*.js",
-      "**/*.mjs"
+      "**/*.jsonc"
     ],
     ignores: [
       "./packages-vue/**/*.vue",
@@ -47,5 +49,13 @@ export default defineConfig([
     extends: [
       REACT
     ]
+  },
+  {
+    files: [
+      "**/*.cjs"
+    ],
+    languageOptions: {
+      sourceType: "commonjs"
+    }
   }
 ]);

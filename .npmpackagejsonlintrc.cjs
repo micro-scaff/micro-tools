@@ -20,10 +20,13 @@ module.exports = {
     // format
     "name-format": "error",
     "version-format": "error",
-    "description-format": ["error", {
-      requireCapitalFirstLetter: true,
-      requireEndingPeriod: false
-    }],
+    "description-format": [
+      "error",
+      {
+        requireCapitalFirstLetter: true,
+        requireEndingPeriod: false
+      }
+    ],
 
     // no- / prefer-
     "no-repeated-dependencies": "error",

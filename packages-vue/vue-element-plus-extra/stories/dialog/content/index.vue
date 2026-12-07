@@ -4,8 +4,12 @@ import {
   ElButton,
   ElForm,
   ElFormItem,
-  ElInput
+  ElInput,
+  FormInstance
 } from "element-plus";
+import type {
+  VNodeRef
+} from "vue";
 
 import {
   useForm,
@@ -21,6 +25,10 @@ const [
   name: string;
   age: string;
 }>();
+
+const setFormRef: VNodeRef = instance => {
+  form.value = instance as FormInstance | null;
+};
 
 // 表单验证规则
 const rules = {
@@ -52,7 +60,7 @@ const handleClick = () => {
 <template>
   {{ data }}
   <ElForm
-    ref="form"
+    :ref="setFormRef"
     :model="formData"
     :rules="rules"
   >

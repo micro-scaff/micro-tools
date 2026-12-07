@@ -48,7 +48,7 @@ function searchToQuery<T>(search: string, keys: Array<keyof T>, defaults: Partia
     const originalValue = o[key];
 
     if (!originalValue) { // 忽略 undefined 和 空串
-      if (Object.hasOwn(defaults, key)) {
+      if (Object.prototype.hasOwnProperty.call(defaults, key)) {
         result[key] = defaults[key];
       }
 
