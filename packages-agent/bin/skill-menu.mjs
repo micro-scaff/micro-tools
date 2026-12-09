@@ -101,10 +101,10 @@ export async function showSkillMenu(skills) {
 
         const selected = selection.includes(option.value);
 
-        // 焦点用 > 表示，勾选用 [x] 表示，关闭终端颜色时也能区分两个状态。
+        // 焦点用 > 表示，勾选用 [✅] 表示，关闭终端颜色时也能区分两个状态。
         const pointer = focused ? colors.cyan(">") : colors.dim("│");
 
-        const checkbox = selected ? colors.green("[x]") : "[ ]";
+        const checkbox = selected ? colors.green("[✅]") : "[ ]";
 
         const title = focused ? colors.bold(colors.cyan(option.value)) : option.value;
 
