@@ -151,7 +151,11 @@ pnpm run lint:PkgJson
 pnpm run lint:depcheck
 pnpm run lint:css
 pnpm run lint:eslint
+pnpm run lint:prettier
+pnpm run test:dev-configs
 ```
+
+`lint:css` 和 `lint:prettier` 只检查文件。需要自动修复时，运行 `pnpm run lint:css:fix` 或 `pnpm run lint:prettier:fix`。
 
 `lint:PkgJson` 和提交钩子共用 [`.npmpackagejsonlintrc-ignore`](./.npmpackagejsonlintrc-ignore)，让全量检查和提交时的检查都按同一规则跳过私有示例包等目录。
 

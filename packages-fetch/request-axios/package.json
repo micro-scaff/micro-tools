@@ -59,6 +59,7 @@
     "@storybook/test": "catalog:",
     "@types/node": "catalog:",
     "@types/qs": "catalog:",
+    "@types/react": "catalog:",
     "axios-mock-adapter": "catalog:",
     "react": "catalog:",
     "storybook": "catalog:",

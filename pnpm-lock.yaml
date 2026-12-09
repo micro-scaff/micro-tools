@@ -831,7 +831,7 @@ importers:
         version: 9.0.3
       nitropack:
         specifier: 'catalog:'
-        version: 2.13.4(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2))
+        version: 2.13.4(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2)(postcss@8.5.29))
     devDependencies:
       '@types/jsonwebtoken':
         specifier: 'catalog:'
@@ -885,6 +885,9 @@ importers:
       '@types/qs':
         specifier: 'catalog:'
         version: 6.15.1
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
       axios-mock-adapter:
         specifier: 'catalog:'
         version: 2.1.0(axios@1.20.0)
@@ -1221,7 +1224,7 @@ importers:
         version: 5.9.3
       webpack:
         specifier: 'catalog:'
-        version: 5.111.1(webpack-cli@6.0.1)
+        version: 5.111.1(postcss@8.5.29)(webpack-cli@6.0.1)
       webpack-cli:
         specifier: 'catalog:'
         version: 6.0.1(webpack@5.111.1)
@@ -9225,6 +9228,9 @@ packages:
   vue-component-type-helpers@3.3.12:
     resolution: {integrity: sha512-HwCqmgTfLFskQc4P5TRnbduCMyPat2Ezu0elLWOGn0dD/6BKHP15B5bxce6aDi+E4kblPtru8amIBQzu0Di3qQ==}
 
+  vue-component-type-helpers@3.4.1:
+    resolution: {integrity: sha512-kQnhP/qB9F6tWk3vzGXXXYFBbLSDn8KGM+V1TkxzCPJCdcXyArxKUpcJwFoUDUzJ6fnBoXlcxX+RYPeNupQeBg==}
+
   vue-docgen-api@4.79.2:
     resolution: {integrity: sha512-n9ENAcs+40awPZMsas7STqjkZiVlIjxIKgiJr5rSohDP0/JCrD9VtlzNojafsA1MChm/hz2h3PDtUedx3lbgfA==}
     peerDependencies:
@@ -11642,7 +11648,7 @@ snapshots:
       ts-dedent: 2.3.0
       type-fest: 2.19.0
       vue: 3.5.43(typescript@5.9.3)
-      vue-component-type-helpers: 3.3.12
+      vue-component-type-helpers: 3.4.1
 
   '@storybook/web-components-vite@8.6.14(lit@3.3.3)(storybook@8.6.14(prettier@3.9.9))(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))':
     dependencies:
@@ -12434,17 +12440,17 @@ snapshots:
 
   '@webpack-cli/configtest@3.0.1(webpack-cli@6.0.1)(webpack@5.111.1)':
     dependencies:
-      webpack: 5.111.1(webpack-cli@6.0.1)
+      webpack: 5.111.1(postcss@8.5.29)(webpack-cli@6.0.1)
       webpack-cli: 6.0.1(webpack@5.111.1)
 
   '@webpack-cli/info@3.0.1(webpack-cli@6.0.1)(webpack@5.111.1)':
     dependencies:
-      webpack: 5.111.1(webpack-cli@6.0.1)
+      webpack: 5.111.1(postcss@8.5.29)(webpack-cli@6.0.1)
       webpack-cli: 6.0.1(webpack@5.111.1)
 
   '@webpack-cli/serve@3.0.1(webpack-cli@6.0.1)(webpack@5.111.1)':
     dependencies:
-      webpack: 5.111.1(webpack-cli@6.0.1)
+      webpack: 5.111.1(postcss@8.5.29)(webpack-cli@6.0.1)
       webpack-cli: 6.0.1(webpack@5.111.1)
 
   '@xtuc/ieee754@1.2.0': {}
@@ -14297,7 +14303,7 @@ snapshots:
       semver: 7.8.5
       tapable: 2.3.3
       typescript: 5.9.3
-      webpack: 5.111.1(webpack-cli@6.0.1)
+      webpack: 5.111.1(postcss@8.5.29)(webpack-cli@6.0.1)
 
   form-data@4.0.6:
     dependencies:
@@ -15517,24 +15523,27 @@ snapshots:
 
   minimist@1.2.8: {}
 
-  minimizer-webpack-plugin@5.13.0(esbuild@0.28.2)(webpack@5.111.1(esbuild@0.28.2)):
+  minimizer-webpack-plugin@5.13.0(esbuild@0.28.2)(postcss@8.5.29)(webpack@5.111.1(esbuild@0.28.2)(postcss@8.5.29)):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.5.0
       terser: 5.51.2
-      webpack: 5.111.1(esbuild@0.28.2)
+      webpack: 5.111.1(esbuild@0.28.2)(postcss@8.5.29)
     optionalDependencies:
       esbuild: 0.28.2
+      postcss: 8.5.29
     optional: true
 
-  minimizer-webpack-plugin@5.13.0(webpack@5.111.1):
+  minimizer-webpack-plugin@5.13.0(postcss@8.5.29)(webpack@5.111.1):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.5.0
       terser: 5.51.2
-      webpack: 5.111.1(webpack-cli@6.0.1)
+      webpack: 5.111.1(postcss@8.5.29)(webpack-cli@6.0.1)
+    optionalDependencies:
+      postcss: 8.5.29
 
   minipass@7.1.3: {}
 
@@ -15595,7 +15604,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  nitropack@2.13.4(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2)):
+  nitropack@2.13.4(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2)(postcss@8.5.29)):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.4.2
       '@rollup/plugin-alias': 6.0.0(rollup@4.64.1)
@@ -15660,7 +15669,7 @@ snapshots:
       uncrypto: 0.1.3
       unctx: 2.5.0
       unenv: 2.0.0-rc.24
-      unimport: 6.5.0(esbuild@0.28.2)(rollup@4.64.1)(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2))
+      unimport: 6.5.0(esbuild@0.28.2)(rollup@4.64.1)(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2)(postcss@8.5.29))
       unplugin-utils: 0.3.2
       unstorage: 1.17.5(db0@0.3.4)(ioredis@5.11.1)
       untyped: 2.0.0
@@ -17517,7 +17526,7 @@ snapshots:
       picomatch: 4.0.7
       source-map: 0.7.6
       typescript: 5.9.3
-      webpack: 5.111.1(webpack-cli@6.0.1)
+      webpack: 5.111.1(postcss@8.5.29)(webpack-cli@6.0.1)
 
   ts-map@1.0.3: {}
 
@@ -17623,7 +17632,7 @@ snapshots:
 
   unicorn-magic@0.4.1: {}
 
-  unimport@6.5.0(esbuild@0.28.2)(rollup@4.64.1)(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2)):
+  unimport@6.5.0(esbuild@0.28.2)(rollup@4.64.1)(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2)(postcss@8.5.29)):
     dependencies:
       acorn: 8.19.0
       escape-string-regexp: 5.0.0
@@ -17637,7 +17646,7 @@ snapshots:
       scule: 1.3.0
       strip-literal: 4.0.0
       tinyglobby: 0.2.17
-      unplugin: 3.4.0(esbuild@0.28.2)(rollup@4.64.1)(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2))
+      unplugin: 3.4.0(esbuild@0.28.2)(rollup@4.64.1)(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2)(postcss@8.5.29))
       unplugin-utils: 0.3.2
     transitivePeerDependencies:
       - '@farmfe/core'
@@ -17671,7 +17680,7 @@ snapshots:
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 
-  unplugin@3.4.0(esbuild@0.28.2)(rollup@4.64.1)(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2)):
+  unplugin@3.4.0(esbuild@0.28.2)(rollup@4.64.1)(vite@7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(webpack@5.111.1(esbuild@0.28.2)(postcss@8.5.29)):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       picomatch: 4.0.7
@@ -17680,7 +17689,7 @@ snapshots:
       esbuild: 0.28.2
       rollup: 4.64.1
       vite: 7.3.7(@types/node@26.6.4)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)
-      webpack: 5.111.1(esbuild@0.28.2)
+      webpack: 5.111.1(esbuild@0.28.2)(postcss@8.5.29)
 
   unrs-resolver@1.12.2:
     dependencies:
@@ -18042,6 +18051,8 @@ snapshots:
 
   vue-component-type-helpers@3.3.12: {}
 
+  vue-component-type-helpers@3.4.1: {}
+
   vue-docgen-api@4.79.2(vue@3.5.43(typescript@5.9.3)):
     dependencies:
       '@babel/parser': 7.29.9
@@ -18119,7 +18130,7 @@ snapshots:
       import-local: 3.2.0
       interpret: 3.1.1
       rechoir: 0.8.0
-      webpack: 5.111.1(webpack-cli@6.0.1)
+      webpack: 5.111.1(postcss@8.5.29)(webpack-cli@6.0.1)
       webpack-merge: 6.0.1
 
   webpack-merge@6.0.1:
@@ -18132,7 +18143,7 @@ snapshots:
 
   webpack-virtual-modules@0.6.2: {}
 
-  webpack@5.111.1(esbuild@0.28.2):
+  webpack@5.111.1(esbuild@0.28.2)(postcss@8.5.29):
     dependencies:
       '@types/estree': 1.0.9
       '@types/json-schema': 7.0.15
@@ -18146,7 +18157,7 @@ snapshots:
       events: 3.3.0
       graceful-fs: 4.2.11
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.13.0(esbuild@0.28.2)(webpack@5.111.1(esbuild@0.28.2))
+      minimizer-webpack-plugin: 5.13.0(esbuild@0.28.2)(postcss@8.5.29)(webpack@5.111.1(esbuild@0.28.2)(postcss@8.5.29))
       schema-utils: 4.5.0
       tapable: 2.3.3
       watchpack: 2.5.2
@@ -18170,7 +18181,7 @@ snapshots:
       - uglify-js
     optional: true
 
-  webpack@5.111.1(webpack-cli@6.0.1):
+  webpack@5.111.1(postcss@8.5.29)(webpack-cli@6.0.1):
     dependencies:
       '@types/estree': 1.0.9
       '@types/json-schema': 7.0.15
@@ -18184,7 +18195,7 @@ snapshots:
       events: 3.3.0
       graceful-fs: 4.2.11
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.13.0(webpack@5.111.1)
+      minimizer-webpack-plugin: 5.13.0(postcss@8.5.29)(webpack@5.111.1)
       schema-utils: 4.5.0
       tapable: 2.3.3
       watchpack: 2.5.2

@@ -1,0 +1,21 @@
+name: 开发配置检查
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  dev-configs:
+    name: 验证开发配置包
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check:dev-configs

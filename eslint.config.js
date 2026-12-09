@@ -7,6 +7,12 @@ import {
   globalIgnores
 } from "eslint/config";
 
+const REACT_FILES = [
+  "packages-react/**/*.{js,jsx,ts,tsx}",
+  "packages-fetch/request-axios/stories/**/*.{jsx,tsx}",
+  "packages-theme/global-style/stories/**/*.{jsx,tsx}"
+];
+
 export default defineConfig([
   globalIgnores([
     ".pnpm-store/"
@@ -23,7 +29,7 @@ export default defineConfig([
       "./packages-vue/**/*.vue",
       "./packages-cli/cli-storybook-vue/**/*.vue",
       "./packages-demo/demo-vue/**/*.vue",
-      "./packages-react/**/*.{ts,tsx,js,jsx}"
+      ...REACT_FILES
     ],
     extends: [
       EsLint
@@ -40,12 +46,7 @@ export default defineConfig([
     ]
   },
   {
-    files: [
-      "./packages-react/**/*.tsx",
-      "./packages-react/**/*.ts",
-      "./packages-react/**/*.js",
-      "./packages-react/**/*.jsx"
-    ],
+    files: REACT_FILES,
     extends: [
       REACT
     ]
