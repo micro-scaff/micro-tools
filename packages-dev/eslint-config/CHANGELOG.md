@@ -1,5 +1,11 @@
 # @mt-kit/eslint-config
 
+## 3.3.0
+
+### Minor Changes
+
+- 9a2b477: 优化 eslint -> react
+
 ## 3.2.0
 
 ### Minor Changes
