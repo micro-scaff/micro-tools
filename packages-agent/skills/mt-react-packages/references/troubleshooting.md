@@ -20,8 +20,8 @@
 
 - `antd >=5` 是否安装。
 - `react` / `react-dom` 是否至少 18。
-- 项目是否需要 `@ant-design/v5-patch-for-react-19`。
-- 弹窗挂载点和上下文是否正确。
+- 是否安装声明的 `@ant-design/v5-patch-for-react-19` peer。Ant Design 5 搭配 React 19 时，确认应用入口已导入补丁。
+- 弹窗是否依赖当前应用的 provider。需要继承时，在对应 provider 下渲染 `WithModel`。
 
 ## 类型或构建报错
 

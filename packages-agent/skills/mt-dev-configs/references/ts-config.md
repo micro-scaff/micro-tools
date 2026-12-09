@@ -50,7 +50,7 @@ Vue 配置保留 JSX，设置 `jsxImportSource: "vue"`，并启用 `experimental
 }
 ```
 
-React 配置包含 DOM lib、`jsx: "react"`、`incremental: true` 和 Next plugin。
+React 配置包含 DOM lib、`jsx: "react-jsx"`、`jsxImportSource: "react"`、`incremental: true` 和 Next 插件。
 
 ## 注意点
 

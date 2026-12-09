@@ -40,10 +40,16 @@
 | `mt-vue-packages` | `packages-agent/skills/mt-vue-packages` | 为内部或外部 Vue 项目接入、使用和排查 MT Vue 包 |
 | `mt-react-packages` | `packages-agent/skills/mt-react-packages` | 为内部或外部 React 项目接入、使用和排查 MT React 包 |
 | `mt-request-axios` | `packages-agent/skills/mt-request-axios` | 为内部或外部项目接入、定制和排查 `@mt-kit/request-axios` |
+| `mt-style` | `packages-agent/skills/mt-style` | 接入 `@mt-kit/style` 的 CSS 重置、HTML 元素样式和文本省略 |
+| `mt-utils` | `packages-agent/skills/mt-utils` | 选择和使用 `@mt-kit/utils` 的数据、异步及浏览器工具 |
+| `mt-vite-plugins` | `packages-agent/skills/mt-vite-plugins` | 配置和排查 `@mt-kit/vite-plugins` 的构建插件 |
+| `mt-types` | `packages-agent/skills/mt-types` | 复用 `@mt-kit/types` 的 TypeScript 类型并排查类型解析 |
+| `mt-global-style` | `packages-agent/skills/mt-global-style` | 使用 `@mt-kit/global-style` 生成、注入和覆盖全局主题样式 |
+| `mt-components` | `packages-agent/skills/mt-components` | 使用 `@mt-kit/components` 的框架无关 DOM 和浏览器 UI 工具 |
 
 ## 外部项目怎么使用
 
-外部项目指“不在当前 `micro-tools` 仓库里的项目”，例如另一个业务系统、组件库、后台管理项目或临时排查目录。使用这些 skill 有三种方式。
+外部项目可通过 [MT Skills CLI](../README.md#安装-skills) 安装到 Codex 项目目录。需要手动复制或临时引用时，可使用以下方式。
 
 ### 方式一：复制到外部项目
 
@@ -110,9 +116,9 @@ cp -R /path/to/micro-tools/packages-agent/skills/mt-dev-configs ~/.claude/skills
 
 ### 外部项目使用规则
 
-每个业务 skill 都应能独立复制使用。复制时要复制整个 skill 目录，不要只复制 `SKILL.md`，因为 `references/` 里有更详细的接入、排错和外部项目约定。
+每个业务 skill 都应能独立复制使用。复制整个 skill 目录可保留 `SKILL.md`、Codex 元数据和按需提供的参考资料。
 
-外部项目接入时，Agent 应先读对应 skill 的 `references/external-usage.md`。这个文件会提醒 Agent：
+外部项目接入时，按 `SKILL.md` 的指引读取所需参考。有单独的 `references/external-usage.md` 时，先读其中的外部使用约定：
 
 - 先看外部项目自己的 `package.json`、锁文件、配置文件和源码入口。
 - 不假设外部项目使用 pnpm、workspace、catalog 或本仓库脚本。
@@ -136,7 +142,7 @@ cp -R /path/to/micro-tools/packages-agent/skills/mt-dev-configs ~/.claude/skills
 如果没有自动触发，先确认：
 
 - skill 目录名和 `SKILL.md` 里的 `name` 一致。
-- 目录下有完整的 `SKILL.md`、`agents/openai.yaml` 和 `references/`。
+- 目录下有 `SKILL.md`、`agents/openai.yaml` 以及入口文档引用的文件。
 - Codex 或 Claude Code 是否需要重启或重新加载插件。
 
 维护这些 skill 时，可以在仓库根目录运行：
@@ -443,7 +449,7 @@ cp -R packages-agent/skills/mt-dev-configs ~/.agents/skills/
 使用 $mt-dev-configs 和 $mt-request-axios，帮我检查这个项目的开发配置和请求客户端接入。
 ```
 
-如果是外部项目，Agent 应先读取对应 skill 的 `references/external-usage.md`，再按目标项目自己的包管理器和脚本执行。
+如果是外部项目，按各 skill 的接入指引和目标项目自己的包管理器及脚本执行。
 
 如果更新后没有出现，检查两件事：
 
@@ -583,4 +589,4 @@ Claude Code 中，可以用 `context: fork` 让 skill 在隔离上下文运行�
 2. 补充 `agents/openai.yaml`，保证 `default_prompt` 包含 `$<skill-name>`。
 3. 只在需要时添加 `references/`、`scripts/` 或 `assets/`，并从 `SKILL.md` 明确说明何时读取或运行。
 4. 用实际项目任务验证 skill 是否能指导 Agent 完成接入或排错。
-5. 在本 README 的 Skills 清单和扩展计划中同步更新状态。
+5. 在本 README 的 Skills 清单中登记新增 skill。如果扩展计划中有对应条目，同步更新。

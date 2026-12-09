@@ -104,7 +104,7 @@ comments 配置为了兼容新版 ESLint context，对 `eslint-plugin-eslint-com
 
 - Vue SFC 用 `@mt-kit/stylelint-config/vue`。
 - React 项目用 `@mt-kit/stylelint-config/react`。
-- 普通 CSS/SCSS 场景用默认导出。
+- 普通 CSS 用默认导出。单独的 `.scss` 文件需要在项目配置中指定 SCSS 语法解析，例如对 `**/*.scss` 使用 `customSyntax: "postcss-scss"`，并按项目需求选择 SCSS 规则。
 
 ## TSConfig 继承后构建异常
 

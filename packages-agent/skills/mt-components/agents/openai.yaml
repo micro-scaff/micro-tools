@@ -1,0 +1,4 @@
+interface:
+  display_name: "MT Components"
+  short_description: "在浏览器项目中接入和排查 MT 原生界面组件与 DOM 工具"
+  default_prompt: "使用 $mt-components 为这个项目接入或排查 @mt-kit/components 的浏览器组件。"

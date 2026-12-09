@@ -1,0 +1,4 @@
+interface:
+  display_name: "MT Global Style"
+  short_description: "使用 MT 全局样式预设并排查运行时注入、SSR 和样式 ID"
+  default_prompt: "使用 $mt-global-style 为这个应用接入或排查全局样式注入。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "MT Vite Plugins"
+  short_description: "使用 MT Vite 插件配置、验证和排查可发布的库构建产物"
+  default_prompt: "使用 $mt-vite-plugins 为这个库配置或排查 libPlugin 构建。"

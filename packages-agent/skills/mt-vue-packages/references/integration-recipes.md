@@ -5,7 +5,7 @@
 按需安装单个包：
 
 ```bash
-pnpm add @mt-kit/vue-hooks
+pnpm add @mt-kit/vue-hooks vue-router
 pnpm add @mt-kit/vue-element-plus-extra element-plus
 pnpm add @mt-kit/vue-echarts echarts
 ```
@@ -53,12 +53,12 @@ import {
 } from "@mt-kit/vue-directives";
 ```
 
-可在 app 初始化时注册为全局 directive，也可在组件局部注册。
+在 app 初始化时调用 `directiveDraggable(app)` 或 `directiveConversionTime(app)` 注册所需指令。模板调用见[使用模式](component-patterns.md)。
 
 ## 外部项目检查清单
 
 - 不引用 `packages-vue/*/src` 源码路径。
 - 按需安装包和 peer dependency。
-- Vue 版本与包的 Vue 3 预期一致。
+- 确认已安装的 Vue 版本满足包声明的 `>=3.5.0`。
 - 如果样式或组件依赖缺失，先查 README 和 stories。
 - 构建失败时检查类型导出和 `vue-tsc` 报错。

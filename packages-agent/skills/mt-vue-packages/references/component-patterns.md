@@ -6,12 +6,15 @@
 
 ```ts
 import {
+  AnimationFrame,
   CountTo,
-  Scrollbar
+  Scrollbar,
+  getAnimationFrameUrls
 } from "@mt-kit/vue-components";
+import "@mt-kit/vue-components/style.css";
 ```
 
-优先检查组件是否需要样式导入、容器尺寸或浏览器 API。
+使用 `AnimationFrame` 时，检查生成的帧 URL 能否访问，以及 Canvas 容器是否有可用尺寸。使用 `Scrollbar` 时，检查容器高度和内容是否溢出。
 
 ## Hook 类
 
@@ -19,24 +22,30 @@ import {
 
 - 不在普通模块顶层调用依赖 Vue 生命周期的 hook。
 - 涉及 DOM 的 hook 需要在客户端或 mounted 后使用。
-- 涉及路由 query 的 hook 要确认目标项目使用的路由方案。
+- `useLocationQuery` 会调用 Vue Router 的 `useRoute` 和 `useRouter`。在已安装路由的组件中使用。
 
 ## Directive 类
 
-`@mt-kit/vue-directives` 导出的 directive 可全局注册：
+`@mt-kit/vue-directives` 导出接收 Vue app 实例的注册函数。在 `app.mount()` 前调用：
 
 ```ts
-app.directive("draggable", directiveDraggable);
+import {
+  directiveConversionTime,
+  directiveDraggable
+} from "@mt-kit/vue-directives";
+
+directiveDraggable(app);
+directiveConversionTime(app);
 ```
 
-也可在组件内局部注册。排查时重点看 binding value、事件解绑和 DOM 生命周期。
+模板中使用 `v-directive-draggable` 和 `v-directive-conversion-time`。拖拽指令接收是否允许超出边界的布尔值，时间转换指令在挂载时读取元素文本中的时间戳。
 
 ## Element Plus 增强
 
 `vue-element-plus-extra` 适合封装 dialog、form 和 message 交互。排查时重点看：
 
 - `element-plus` 是否安装。
-- 组件是否处在 Vue app 上下文中。
+- 弹窗是否依赖当前 Vue app 的插件或注入值。`open` 和 `openIndirect` 会创建独立的 Vue app。需要继承现有上下文时，在应用组件树内使用 `WithModel`。
 - 弹窗关闭、表单状态和异步提交是否正确处理。
 
 ## ECharts

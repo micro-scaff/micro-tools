@@ -1,0 +1,4 @@
+interface:
+  display_name: "MT Style"
+  short_description: "接入 MT 静态全局样式、覆盖 CSS 变量并处理文本省略"
+  default_prompt: "使用 $mt-style 检查这个应用的样式导入、CSS 变量覆盖或文本省略。"

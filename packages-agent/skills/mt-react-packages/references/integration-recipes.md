@@ -6,7 +6,7 @@
 
 ```bash
 pnpm add @mt-kit/react-hooks react react-router-dom
-pnpm add @mt-kit/react-ant-design-extra antd react react-dom react-router-dom
+pnpm add @mt-kit/react-ant-design-extra antd react react-dom react-router-dom @ant-design/v5-patch-for-react-19
 pnpm add @mt-kit/react-rc react
 ```
 
@@ -34,7 +34,7 @@ import {
 } from "@mt-kit/react-ant-design-extra";
 ```
 
-确保目标项目安装并正确配置 Ant Design。
+保留目标项目已有的兼容版本。使用 Ant Design 5 和 React 19 时，在应用入口导入 `@ant-design/v5-patch-for-react-19` 以启用兼容补丁。
 
 ## 使用 RC 组件
 
@@ -50,4 +50,4 @@ import {
 - 安装对应 peer dependency。
 - React 版本至少 18。
 - 使用 `react-router-dom` 相关 hook 时确认 provider 存在。
-- Ant Design extra 场景确认 `antd` 和 React 19 patch 是否符合项目需要。
+- 使用 Ant Design extra 时，确认 `antd` 和 `@ant-design/v5-patch-for-react-19` 满足包声明的 peer 版本。

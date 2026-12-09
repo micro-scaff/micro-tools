@@ -17,8 +17,8 @@
 
 `@mt-kit/react-ant-design-extra` 适合封装 dialog/form 类交互：
 
-- `open` / `openIndirect`：打开弹窗。
-- `WithModel`：弹窗模型组件。
+- `open` / `openIndirect`：在独立的 React root 中打开弹窗，原应用的 Router、主题等 provider 不会自动继承。
+- `WithModel`：在当前组件树中使用弹窗，通过 portal 挂到 `document.body`，可访问祖先 provider。
 - `useForm`：表单辅助。
 - `DialogMode` / `DialogSize`：弹窗模式和尺寸枚举。
 

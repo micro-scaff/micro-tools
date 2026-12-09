@@ -16,13 +16,13 @@ pnpm add -D prettier @mt-kit/prettier-config
 export { default } from "@mt-kit/prettier-config";
 ```
 
-如果需要显式引用默认配置：
+需要 80 字符行宽和 Tailwind 类名排序时，选择 `/default` 预设。它的 `singleAttributePerLine` 为 `false`。
 
 ```js
 export { default } from "@mt-kit/prettier-config/default";
 ```
 
-## 关键规则
+## 根入口的关键规则
 
 - `printWidth: 200`
 - `semi: true`

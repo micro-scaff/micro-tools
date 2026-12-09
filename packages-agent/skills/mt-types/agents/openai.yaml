@@ -1,0 +1,4 @@
+interface:
+  display_name: "MT Types"
+  short_description: "接入和维护 MT 对象及事件类型，排查 TypeScript 类型解析"
+  default_prompt: "使用 $mt-types 核对这个项目的对象字典或事件名称类型，并验证类型导入。"

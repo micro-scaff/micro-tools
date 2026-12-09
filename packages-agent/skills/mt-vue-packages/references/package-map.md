@@ -2,7 +2,7 @@
 
 | 包 | 路径 | 主要导出 | 适用场景 |
 | --- | --- | --- | --- |
-| `@mt-kit/vue-components` | `packages-vue/vue-components` | `CountTo`、`Scrollbar` | 基础 Vue 组件 |
+| `@mt-kit/vue-components` | `packages-vue/vue-components` | `AnimationFrame`、`getAnimationFrameUrls`、`CountTo`、`Scrollbar` | 序列帧动画和基础 Vue 组件，样式入口为 `@mt-kit/vue-components/style.css` |
 | `@mt-kit/vue-config` | `packages-vue/vue-config` | `configErrorHandler` | Vue app 全局错误处理 |
 | `@mt-kit/vue-directives` | `packages-vue/vue-directives` | `directiveConversionTime`、`directiveDraggable` | 自定义指令 |
 | `@mt-kit/vue-echarts` | `packages-vue/vue-echarts` | `useECharts`、`EChartsOption` | ECharts 实例封装 |
@@ -20,7 +20,8 @@
 
 ## 依赖关系
 
-- `vue-element-plus-extra` 需要外部项目提供 `element-plus >=2.11.4`。
-- `vue-echarts` 的源码导入 `echarts`，但 `package.json` 只声明了 `@mt-kit/vue-hooks` 和 `@mt-kit/utils`；外部项目需要能解析 `echarts`，建议显式安装。
-- `vue-hooks` 依赖 `@mt-kit/utils`、`lodash-es`、`resize-observer-polyfill`。
+- 这些包均声明 `vue >=3.5.0` 为 peer dependency。
+- `vue-element-plus-extra` 还声明 `element-plus >=2.11.4` 为 peer dependency。
+- `vue-echarts` 还声明 `echarts >=5.6.0` 为 peer dependency，并依赖 `@mt-kit/vue-hooks` 和 `@mt-kit/utils`。
+- `vue-hooks` 还声明 `vue-router >=4.6.0` 为 peer dependency，使用 `useLocationQuery` 时需要在 Vue app 中安装路由。清单中的常规依赖为 `lodash-es` 和 `resize-observer-polyfill`。
 - `vue-config` 和 `vue-directives` 的 `package.json` 依赖 `@mt-kit/components`，外部项目需要能解析这个包。

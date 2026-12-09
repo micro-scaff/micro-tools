@@ -1,0 +1,4 @@
+interface:
+  display_name: "MT Utils"
+  short_description: "接入和排查 MT 工具库的异步控制、数据处理及浏览器接口"
+  default_prompt: "使用 $mt-utils 选择合适的工具函数，并在目标项目中验证调用行为。"

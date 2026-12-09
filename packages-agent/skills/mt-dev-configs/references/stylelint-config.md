@@ -6,6 +6,8 @@
 pnpm add -D stylelint @mt-kit/stylelint-config
 ```
 
+当前包声明的 Stylelint peer 版本为 `^16.16.0`。
+
 ## 默认配置
 
 `stylelint.config.mjs`：

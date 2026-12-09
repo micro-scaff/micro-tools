@@ -38,7 +38,9 @@
 
 构造参数支持 Axios 的 `CreateAxiosDefaults`。实例默认 `timeout: 10_000`、`Content-Type: application/json;charset=utf-8`、`responseReturn: "data"`。单次 `RequestClientConfig<T>` 允许传入 Axios 请求配置，并覆盖相应实例默认值。配置中的泛型 `T` 表示请求体类型。
 
-- `responseReturn: "raw"` 返回完整 Axios 响应，Axios 的 `validateStatus` 仍适用。
+Axios 会先按 `validateStatus` 判断 HTTP 响应是否进入成功链，再按以下模式转换。
+
+- `responseReturn: "raw"` 返回完整 Axios 响应。
 - `"body"` 返回完整响应体，转换时检查 HTTP 状态范围 200–399。
 - `"data"` 还会在响应包含业务状态时执行成功判断，默认提取 `data`。没有默认业务状态和数据字段的普通对象、空响应及原始值直接返回。自定义拦截器已提取的业务数据继续按原值交付。
 - `paramsSerializer` 接受四个预设或 Axios 序列化函数、配置对象。数组编码的解码形式为 `brackets`（`ids[]=1&ids[]=2`）、`comma`（`ids=1,2`）、`indices`（`ids[0]=1&ids[1]=2`）、`repeat`（`ids=1&ids=2`）。
