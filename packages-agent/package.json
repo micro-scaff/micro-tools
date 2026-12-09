@@ -1,8 +1,11 @@
 {
   "name": "@mt-kit/skills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Install MT Agent Skills in your project",
-  "keywords": ["codex", "agent-skills"],
+  "keywords": [
+    "codex",
+    "agent-skills"
+  ],
   "homepage": "https://micro-scaff.github.io/",
   "bugs": {
     "url": "https://github.com/micro-scaff/micro-tools/issues"
