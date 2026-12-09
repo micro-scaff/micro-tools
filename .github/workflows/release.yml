@@ -2,11 +2,12 @@ name: 自动发布
 
 # 这个工作流负责“生成版本”和“发布到 npm”，分两个阶段运行：
 #
-# 阶段一：功能 PR 合并到 main
+# 阶段一：包含 Changeset 的提交进入 main
 # - 开发者通过 pnpm changeset 生成 .changeset/*.md，明确选择要发布的包。
 # - Changesets 不会根据 Git diff 自动猜测发布哪些包。
 # - Action 消费 Changeset，创建或更新一个版本 PR。
 # - 版本 PR 中包含 package.json 版本、CHANGELOG 和 pnpm-lock.yaml 的变化。
+# - 版本 PR 同时删除已消费的 .changeset/*.md，合并后这些记录从 main 移除。
 #
 # 阶段二：通常是版本 PR 合并到 main 后
 # - 只要 Action 发现没有待消费的 Changeset，就会执行 publish 命令。
@@ -17,12 +18,11 @@ name: 自动发布
 #
 # npm 连接方式：GitHub Actions Repository Secret。
 # Token 只保存在 GitHub 中，不能把真实值写入此 YAML 或提交到仓库。
-# 首次启用前，需要完成四项仓库外配置：
-# 1. GitHub 仓库允许 GitHub Actions 创建 Pull Request。
-# 2. GitHub 仓库启用 Pull Requests -> Allow auto-merge。
-# 3. 在 Actions Repository secrets 中创建 CHANGESETS_TOKEN；该 Fine-grained PAT
+# 首次启用前，需要完成三项仓库外配置：
+# 1. GitHub 仓库启用 Pull Requests -> Allow auto-merge。
+# 2. 在 Actions Repository secrets 中创建 CHANGESETS_TOKEN；该 Fine-grained PAT
 #    仅授权本仓库的 Contents 和 Pull requests 读写权限。
-# 4. 在 Actions Repository secrets 中创建 NPM_TOKEN，值为 npm 发布 Token。
+# 3. 在 Actions Repository secrets 中创建 NPM_TOKEN，值为 npm 发布 Token。
 #
 # 发布时的认证链路：
 # GitHub 读取 secrets.NPM_TOKEN -> 注入 Changesets Action 步骤的 NODE_AUTH_TOKEN
@@ -48,12 +48,9 @@ concurrency:
   # false 表示不取消正在运行的发布。
   cancel-in-progress: false
 
-# 这些权限授予 GitHub 自动生成的 GITHUB_TOKEN，无需手动创建该 Token。
+# GITHUB_TOKEN 用于检出代码。版本 PR、标签和 GitHub Release 使用 CHANGESETS_TOKEN。
 permissions:
-  # 允许 Action 提交版本变更，以及创建 Git 标签和 GitHub Release。
-  contents: write
-  # 允许 Changesets Action 创建或更新版本 PR。
-  pull-requests: write
+  contents: read
 
 jobs:
   release:
@@ -68,12 +65,12 @@ jobs:
       # 将当前仓库代码检出到 runner。
       # fetch-depth: 0 表示拉取完整 Git 历史和标签，避免浅克隆影响版本和标签操作。
       - name: 检出仓库代码
-        uses: actions/checkout@v6
+        # v5 使用本地 Git 配置认证，避开 v6 在检出时按路径加载凭据的机制。
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          # Changesets v1 默认通过 Git CLI 推送版本分支；checkout 也必须使用同一个 PAT，
-          # 避免其默认持久化的 GITHUB_TOKEN 抢占认证并触发工作流人工批准。
-          token: ${{ secrets.CHANGESETS_TOKEN }}
+          # Changesets v1 会自行配置 Git 认证，检出凭据只在当前步骤使用。
+          persist-credentials: false
 
       # 安装 pnpm，版本与根目录 package.json 中的 packageManager 保持一致。
       # run_install: false 表示这一步只安装 pnpm，依赖由后面的独立步骤安装。
@@ -101,6 +98,20 @@ jobs:
         id: release-check
         run: node .github/scripts/check-release.mjs
 
+      - name: 验证 Changesets 令牌
+        if: steps.release-check.outputs.should_run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.CHANGESETS_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::请在仓库 Actions Secrets 中配置 CHANGESETS_TOKEN。"
+            exit 1
+          fi
+          if ! gh api --silent "repos/${GITHUB_REPOSITORY}/git/commits/${GITHUB_SHA}"; then
+            echo "::error::CHANGESETS_TOKEN 无法读取当前提交，请检查令牌有效期、仓库授权和 Contents 权限。"
+            exit 1
+          fi
+
       # 按 pnpm-lock.yaml 精确安装依赖。
       # frozen-lockfile 会在 package.json 和 lockfile 不一致时直接失败，防止 CI 暗中改锁文件。
       - name: 安装项目依赖
@@ -113,6 +124,7 @@ jobs:
       # 当 .changeset/ 中存在待处理文件时：
       # - 执行 version:packages。
       # - 更新包版本、CHANGELOG、内部依赖和 pnpm-lock.yaml。
+      # - 将已消费的 Changeset 文件的删除提交到版本 PR。
       # - 使用下方的 commit 和 title 创建或更新版本 PR。
       #
       # 当版本 PR 已合并，并且没有待处理 Changeset 时：
