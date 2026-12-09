@@ -51,9 +51,6 @@
     "prepare": "husky",
     "commit": "cz",
     "changeset": "changeset",
-    "version:packages": "changeset version && pnpm install --lockfile-only",
-    "release:check": "pnpm run check:dev-configs && pnpm run build:check",
-    "publish:ci": "pnpm run release:check && changeset publish",
     "start": "mt-cli-run"
   },
   "devDependencies": {
