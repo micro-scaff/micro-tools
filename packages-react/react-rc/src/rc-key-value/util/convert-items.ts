@@ -39,16 +39,22 @@ export default function convertItems(o: TItems, ignoreEmpty?: boolean): IItemRes
     }
 
     return {
+      key: k,
       k,
       v: displayV
     };
   });
 
-  return arr.filter(v => {
-    if (!v) {
-      return false;
+  return arr.flatMap((item, index) => {
+    if (!item || (ignoreEmpty && _isNil(item.v))) {
+      return [];
     }
 
-    return !(_isNil(v.v) && ignoreEmpty);
-  }) as IItemResolved[];
+    return [
+      {
+        ...item,
+        key: item.key ?? String(index)
+      }
+    ];
+  });
 }

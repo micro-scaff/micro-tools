@@ -1,10 +1,11 @@
-import React from "react";
+import type React from "react";
 import {
   ModalProps,
   Modal as AntdModal
 } from "antd";
 
 import {
+  ModelSize,
   transformWidthSize,
   useStateOpen,
   usePropsContent,
@@ -43,24 +44,30 @@ export default function Modal(): React.ReactElement {
 
   const backdropClosable = usePropsBackdropClosable();
 
-  const options = usePropsOptions();
+  const {
+    destroyOnClose,
+    ...options
+  } = usePropsOptions() as ModalProps;
 
   const dataLoading = useStateDataLoading();
 
   return (
     <AntdModal
-      {...options as ModalProps}
+      {...options}
       className={classNameOnBody}
       closable={closable}
+      destroyOnHidden={options.destroyOnHidden ?? destroyOnClose}
       footer={<Footer />}
       keyboard={esc}
       loading={dataLoading}
-      mask={backdrop}
-      maskClosable={backdropClosable}
+      mask={{
+        enabled: backdrop,
+        closable: backdropClosable
+      }}
       onCancel={handleOnClose}
       open={open}
       title={<Header />}
-      width={transformWidthSize(size)}
+      width={transformWidthSize(size || ModelSize.L)}
       zIndex={zIndex}>
       {content}
     </AntdModal>

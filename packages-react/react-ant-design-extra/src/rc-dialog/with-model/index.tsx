@@ -1,4 +1,4 @@
-import React, {
+import type {
   ReactPortal
 } from "react";
 import {

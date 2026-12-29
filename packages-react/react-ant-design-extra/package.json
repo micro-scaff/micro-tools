@@ -44,7 +44,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
-    "antd": ">=5.0.0",
+    "antd": ">=6.3.0",
     "react": ">=18.0.0",
     "react-dom": ">=18.0.0",
     "react-router-dom": ">=7.0.0"
@@ -55,7 +55,6 @@
     "styled-components": "catalog:"
   },
   "devDependencies": {
-    "@ant-design/v5-patch-for-react-19": "catalog:",
     "@mt-kit/ts-config": "workspace:^",
     "@storybook/addon-essentials": "catalog:",
     "@storybook/addon-interactions": "catalog:",

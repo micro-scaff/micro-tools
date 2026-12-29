@@ -12,12 +12,12 @@ import {
   ESize
 } from "../enum";
 
+// 抽离出公共的排除属性
+type TExcludedProps = "open" | "onClose" | "footer" | "header" | "children" | "onCancel" | "maskClosable" | "mask" | "zIndex" | "keyboard" | "title" | "className" | "closable" | "rootClassName";
+
 export interface IButtonProps extends Partial<ButtonProps> {
   label?: string;
 }
-
-// 抽离出公共的排除属性
-type TExcludedProps = "open" | "onClose" | "footer" | "header" | "children" | "onCancel" | "maskClosable" | "mask" | "zIndex" | "keyboard" | "title" | "className" | "closable" | "rootClassName";
 
 export type TDialogPropsOptions = Partial<Omit<DrawerProps, TExcludedProps>> | Partial<Omit<ModalProps, TExcludedProps>>;
 
@@ -59,7 +59,6 @@ export interface IDialogProps<T = void, D extends object = Record<string, unknow
   /**
    * 模式
    *
-   * @default EMode.MODAL 模态框
    * @default EMode.DRAWER 抽屉
    */
   mode?: EMode;
@@ -83,7 +82,7 @@ export interface IDialogProps<T = void, D extends object = Record<string, unknow
   /**
    * 点击蒙层是否允许关闭
    *
-   * @default true
+   * @default false
    */
   backdropClosable?: boolean;
 

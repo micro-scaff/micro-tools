@@ -52,6 +52,7 @@
     "@types/lodash-es": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:",
+    "react-dom": "catalog:",
     "react-router-dom": "catalog:",
     "storybook": "catalog:",
     "typescript": "catalog:",

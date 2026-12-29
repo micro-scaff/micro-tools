@@ -20,6 +20,7 @@ export default defineBuildConfig({
     emitCJS: false,
     inlineDependencies: true,
     esbuild: {
+      jsx: "automatic",
 
       // 目标浏览器环境
       target: "esnext"

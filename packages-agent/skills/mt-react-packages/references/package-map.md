@@ -14,7 +14,7 @@
 
 ## peer dependencies
 
-- `react-ant-design-extra` 需要 `react >=18`、`react-dom >=18`、`react-router-dom >=7` 和 `antd >=5`。
+- `react-ant-design-extra` 2.x 需要 `react >=18`、`react-dom >=18`、`react-router-dom >=7` 和 `antd >=6.3.0`。
 - `react-hooks` 需要 `react >=18` 和 `react-router-dom >=7`。
 - `react-rc` 需要 `react >=18`。
 

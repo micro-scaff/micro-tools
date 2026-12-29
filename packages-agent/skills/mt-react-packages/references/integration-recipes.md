@@ -6,11 +6,11 @@
 
 ```bash
 pnpm add @mt-kit/react-hooks react react-router-dom
-pnpm add @mt-kit/react-ant-design-extra antd react react-dom react-router-dom
+pnpm add @mt-kit/react-ant-design-extra@2 "antd@>=6.3.0" react react-dom react-router-dom
 pnpm add @mt-kit/react-rc react
 ```
 
-非 pnpm 项目使用自己的包管理器。
+非 pnpm 项目使用自己的包管理器。已有兼容的 peer 依赖时只需添加对应的 MT 包。
 
 ## 使用 React hooks
 
@@ -34,7 +34,7 @@ import {
 } from "@mt-kit/react-ant-design-extra";
 ```
 
-保留目标项目已有的兼容版本。使用 Ant Design 5 和 React 19 时，按需安装并在应用入口导入 `@ant-design/v5-patch-for-react-19` 以启用兼容补丁。
+使用 Ant Design 5 的项目可继续使用 `@mt-kit/react-ant-design-extra@1`。升级到 2.x 时请同步升级至 `antd >=6.3.0`，移除 Ant Design 5 的 React 19 兼容补丁及其入口导入。
 
 ## 使用 RC 组件
 

@@ -24,30 +24,36 @@
 
 ### 安装
 
+2.x 需要 `antd >=6.3.0`、`react >=18`、`react-dom >=18` 和 `react-router-dom >=7`。请确保 React 和 React DOM 版本一致。已安装这些依赖的项目可直接添加扩展包。
+
 ```bash
-npm install @mt-kit/react-ant-design-extra
+npm install @mt-kit/react-ant-design-extra@2
 # 或
-yarn add @mt-kit/react-ant-design-extra
+yarn add @mt-kit/react-ant-design-extra@2
 # 或
-pnpm add @mt-kit/react-ant-design-extra
+pnpm add @mt-kit/react-ant-design-extra@2
 ```
 
-支持 React 18 及以上版本。使用 React 19 和 Ant Design 5 时，可按需安装 `@ant-design/v5-patch-for-react-19` 并在应用入口导入。React 18 项目无需安装此补丁。
+### 从 1.x 升级
+
+- 仍使用 Ant Design 5 的项目可继续使用 `@mt-kit/react-ant-design-extra@1`。
+- 升级到 Ant Design 6 后，移除原先为 Ant Design 5 安装的 React 19 兼容补丁及其入口导入。
+- 继续使用 `open()` 的 `backdrop`、`backdropClosable` 和 `size` 控制遮罩与尺寸。通过 `options` 透传的其他属性请参照 [Ant Design 6 迁移指南](https://ant.design/docs/react/migration-v6-cn/) 检查。
 
 ### 基础用法
 
 ```tsx
 import React from 'react';
 import { Button } from 'antd';
-import { open, EMode, ESize } from '@mt-kit/react-ant-design-extra';
+import { open, DialogMode, DialogSize } from '@mt-kit/react-ant-design-extra';
 
 const App = () => {
   const handleClick = () => {
     open({
       title: '基础弹窗',
       content: <div>这是弹窗内容</div>,
-      mode: EMode.MODAL,
-      size: ESize.M
+      mode: DialogMode.MODAL,
+      size: DialogSize.M
     });
   };
 
@@ -68,15 +74,15 @@ const App = () => {
 | op | `string` | - | 记录当前操作类型（便于埋点等） |
 | title | `string \| ReactElement` | - | 弹窗标题 |
 | titleExtra | `string \| ReactElement` | - | 标题右侧额外内容 |
-| buttonsExtra | `ReactElement[]` | - | 底部额外按钮区域 |
+| footerExtra | `ReactElement[]` | - | 底部额外按钮区域 |
 | content | `string \| ReactElement` | - | 弹窗内容 |
-| mode | `DialogMode` | `DialogMode.MODAL` | 展示模式：模态框或抽屉 |
-| size | `number \| DialogSize` | - | 尺寸，支持枚举 `DialogSize` 或自定义像素值 |
+| mode | `DialogMode` | `DialogMode.DRAWER` | 展示模态框或抽屉 |
+| size | `number \| DialogSize` | 见下表 | 指定模态框宽度或抽屉尺寸，数字按像素计算 |
 | classNameOnBody | `string` | - | 容器（Body）附加类名 |
-| backdrop | `boolean` | `true` | 是否显示背投（遮罩） |
-| backdropClosable | `boolean` | `true` | 点击遮罩是否允许关闭 |
+| backdrop | `boolean` | `true` | 是否显示遮罩 |
+| backdropClosable | `boolean` | `false` | 点击遮罩是否允许关闭 |
 | closable | `boolean` | `true` | 是否显示右上角关闭按钮 |
-| esc | `boolean` | - | 是否允许 ESC 关闭 |
+| esc | `boolean` | `true` | 是否允许 ESC 关闭 |
 | zIndex | `number` | - | 弹窗的 zIndex |
 | data | `D \| () => Promise<D \| unknown \| string \| undefined \| number \| Record<string, unknown>>` | - | 初始数据或异步拉取函数（当为 Promise 时，会自动显示加载状态） |
 | onClose | `(result?: T \| Error, defaultResult?: D) => void` | - | 关闭回调（`defaultResult` 为销毁时默认值） |
@@ -99,16 +105,14 @@ enum DialogMode {
 
 #### DialogSize
 
-尺寸枚举：
+| 枚举值 | 尺寸 |
+| --- | --- |
+| `DialogSize.XS`、`S`、`M` | 200px、300px、400px |
+| `DialogSize.L`、`XL`、`XXL` | 500px、600px、700px |
+| `DialogSize.AUTO` | `auto` |
+| `DialogSize.ALMOST_FULL`、`FULL` | 90%、100% |
 
-```tsx
-enum ESize {
-  S = 300,    // 小尺寸
-  M = 400,    // 中尺寸
-  L = 600,    // 大尺寸
-  XL = 800    // 超大尺寸
-}
-```
+模态框默认宽度为 `DialogSize.L`，左右抽屉默认宽度为 `DialogSize.M`。上下抽屉的 `size` 控制高度，未指定时沿用 Ant Design 默认高度。迁移旧代码时请将抽屉的 `options.width` 或 `options.height` 移至顶层 `size`。
 
 ### 高级用法
 
@@ -120,13 +124,10 @@ import { Form, Input, Button } from 'antd';
 import { open, DialogMode, useForm } from '@mt-kit/react-ant-design-extra';
 
 const FormContent = () => {
-  const [form, initData, currentData ] = useForm();
+  const [form] = useForm();
 
   return (
-    <Form
-      form={form}
-      initialValues={initData}
-    >
+    <Form form={form}>
       <Form.Item
         name="username"
         label="用户名"
@@ -149,7 +150,7 @@ const FormContent = () => {
 };
 
 const App = () => {
-  const handleSubmit = async (data: Record<string, unknown>) => {
+  const handleSubmit = async (data?: Record<string, unknown>) => {
     // 模拟 API 请求
     const result = await fetch('/api/submit', {
       method: 'POST',
@@ -179,7 +180,7 @@ const App = () => {
 
 ```tsx
 import React from 'react';
-import { Button, Space } from 'antd';
+import { Button } from 'antd';
 import { open } from '@mt-kit/react-ant-design-extra';
 
 const App = () => {
@@ -187,7 +188,7 @@ const App = () => {
     open({
       title: '自定义按钮弹窗',
       content: <div>弹窗内容</div>,
-      buttonsExtra: [
+      footerExtra: [
         <Button key="save" type="primary">保存草稿</Button>,
         <Button key="preview">预览</Button>
       ],
@@ -209,12 +210,13 @@ const App = () => {
 ```tsx
 import React from 'react';
 import { Button, Space } from 'antd';
-import { open } from '@mt-kit/react-ant-design-extra';
+import { open, DialogMode } from '@mt-kit/react-ant-design-extra';
 
 const App = () => {
   const openModal = () => {
     open({
       title: '模态框',
+      mode: DialogMode.MODAL,
       content: <div>这是模态框内容</div>
     });
   };
@@ -222,6 +224,7 @@ const App = () => {
   const openDrawer = () => {
     open({
       title: '抽屉',
+      mode: DialogMode.DRAWER,
       content: <div>这是抽屉内容</div>,
     });
   };
@@ -240,14 +243,14 @@ const App = () => {
 ```tsx
 import React from 'react';
 import { Button } from 'antd';
-import { open, EMode, ESize } from '@mt-kit/react-ant-design-extra';
+import { open, DialogMode, DialogSize } from '@mt-kit/react-ant-design-extra';
 
 const App = () => {
   const handleClick = () => {
     open({
       title: '异步数据示例',
-      mode: EMode.MODAL,
-      size: ESize.S,
+      mode: DialogMode.MODAL,
+      size: DialogSize.S,
       // 异步拉取数据
       data: async () => {
         const res = await fetch('/api/detail');
@@ -270,18 +273,16 @@ const App = () => {
 ```tsx
 import React from 'react';
 import { Button } from 'antd';
-import { open, EMode, ESize } from '@mt-kit/react-ant-design-extra';
+import { open, DialogMode } from '@mt-kit/react-ant-design-extra';
 
 const App = () => {
   const openDrawer = () => {
     open({
       title: '自定义抽屉',
-      mode: EMode.DRAWER,
-      size: ESize.L,
+      mode: DialogMode.DRAWER,
+      size: 520,
       options: {
-        placement: 'right',
-        width: 520,
-        destroyOnClose: true
+        placement: 'right'
       }
     });
   };

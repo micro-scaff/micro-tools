@@ -1,7 +1,4 @@
-import React, {
-  useMemo,
-  MouseEvent
-} from "react";
+import type React from "react";
 import {
   Button,
   Space
@@ -29,63 +26,49 @@ export default function Footer(): React.ReactElement {
 
   const ok = usePropsOk();
 
-  const isSubmit = usePropsIsSubmit();
-
-  const okButtonProps = useMemo(() => {
-    return (typeof ok === "object" ? {
-      ...ok,
-      onClick: (event: MouseEvent<HTMLElement>) => {
-        ok?.onClick?.(event);
-        handleOnSubmit();
-      }
-    } : {
-      label: ok
-    });
-  }, [
-    ok,
-    handleOnSubmit
-  ]);
-
   const cancel = usePropsCancel();
 
-  const cancelButtonProps = useMemo(() => {
-    return (typeof cancel === "object" ? {
-      ...cancel,
-      onClick: (event: MouseEvent<HTMLElement>) => {
-        cancel?.onClick?.(event);
-        handleOnClose();
-      }
-    } : {
-      label: cancel
-    });
-  }, [
-    cancel,
-    handleOnClose
-  ]);
+  const isSubmit = usePropsIsSubmit();
+
+  const {
+    label: okLabel = "提交",
+    onClick: onOk,
+    ...okButtonProps
+  } = typeof ok === "string" ? {
+    label: ok
+  } : ok ?? {};
+
+  const {
+    label: cancelLabel = "关闭",
+    onClick: onCancel,
+    ...cancelButtonProps
+  } = typeof cancel === "string" ? {
+    label: cancel
+  } : cancel ?? {};
 
   return (
     <Space>
-      {footerExtra.map(button => {
-        return (
-          <React.Fragment key={button.key || Math.random()}>
-            {button}
-          </React.Fragment>
-        );
-      })}
+      {footerExtra}
 
       <Button
-        onClick={handleOnClose}
-        {...okButtonProps}>
-        {typeof cancel === "string" ? cancel : cancel?.label || "关闭"}
+        {...cancelButtonProps}
+        onClick={event => {
+          onCancel?.(event);
+          handleOnClose();
+        }}>
+        {cancelLabel}
       </Button>
 
       {isSubmit && (
         <Button
-          {...cancelButtonProps}
-          loading={locked === ModelLockState.LOADING}
-          onClick={handleOnSubmit}
-          type="primary">
-          {typeof ok === "string" ? ok : ok?.label || "提交"}
+          type="primary"
+          {...okButtonProps}
+          loading={locked === ModelLockState.LOADING || okButtonProps.loading}
+          onClick={event => {
+            onOk?.(event);
+            handleOnSubmit();
+          }}>
+          {okLabel}
         </Button>
       )}
     </Space>

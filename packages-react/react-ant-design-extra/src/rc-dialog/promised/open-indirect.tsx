@@ -1,5 +1,3 @@
-import React from "react";
-
 import {
   noop as _noop,
   isUndefined

@@ -14,16 +14,16 @@ import {
 } from "../util";
 
 interface IPropsScKeyValue {
-  horizontal?: boolean;
+  "$horizontal"?: boolean;
 }
 
 interface IPropsScKeyValueItemV {
-  wrapValue?: boolean;
+  "$wrapValue"?: boolean;
 }
 
 const ScKeyValue = styled.div<IPropsScKeyValue>`
   ${props => {
-    return (props.horizontal ? css`
+    return (props.$horizontal ? css`
     display: flex;
     overflow: hidden;
   ` : null);
@@ -33,7 +33,7 @@ const ScKeyValue = styled.div<IPropsScKeyValue>`
 const ScKeyValueItem = styled.div<IPropsScKeyValue>`
   display: flex;
   margin: 4px ${props => {
-    return (props.horizontal ? 16 : 0);
+    return (props.$horizontal ? 16 : 0);
   }}px 4px 0;
   color: #333;
   color: var(--cb-color-text-primary, #333);
@@ -52,7 +52,7 @@ const ScKeyValueItemK = styled.div`
 const ScKeyValueItemV = styled.div<IPropsScKeyValueItemV>`
   flex: 1;
   ${props => {
-    return (props.wrapValue ? css`
+    return (props.$wrapValue ? css`
     white-space: normal;
     word-wrap: break-word;
   ` : css`
@@ -84,26 +84,25 @@ export default function KeyValue({
 
   return (
     <ScKeyValue
-      horizontal={horizontal}
+      $horizontal={horizontal}
       {...props}>
       {items.map(({
         key,
         k,
         v
-      }, i) => {
+      }) => {
         return (
-          <ScKeyValueItem {...{
-            key: key || i,
-            className: classNameForItem,
-            horizontal
-          }}>
+          <ScKeyValueItem
+            key={key}
+            className={classNameForItem}
+            $horizontal={horizontal}>
             <ScKeyValueItemK className={classNameForKey}>
               {k}
             </ScKeyValueItemK>
 
             <ScKeyValueItemV
               className={classNameForValue}
-              wrapValue={wrapValue}>
+              $wrapValue={wrapValue}>
               {v}
             </ScKeyValueItemV>
           </ScKeyValueItem>
