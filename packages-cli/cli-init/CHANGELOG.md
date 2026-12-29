@@ -1,5 +1,11 @@
 # @mt-kit/cli-init
 
+## 1.1.1
+
+### Patch Changes
+
+- 0dccf0a: 更新已有项目的接入指南，改用 npm 和 npx 演示交互安装、变更预览、工作区子包配置和 CI 用法。
+
 ## 1.1.0
 
 ### Minor Changes

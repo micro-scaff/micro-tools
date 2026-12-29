@@ -1,6 +1,6 @@
 {
   "name": "@mt-kit/cli-init",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "为已有项目交互式安装开发配置、组件、Hooks 和工具包",
   "keywords": [
     "mt-cli-init",
