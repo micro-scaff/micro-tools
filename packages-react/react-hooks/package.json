@@ -46,11 +46,12 @@
     "react-router-dom": ">=7.0.0"
   },
   "dependencies": {
-    "@mt-kit/ts-config": "workspace:^",
+    "@types/lodash-es": "catalog:",
     "lodash-es": "catalog:",
     "qs": "catalog:"
   },
   "devDependencies": {
+    "@mt-kit/ts-config": "workspace:^",
     "@storybook/addon-essentials": "catalog:",
     "@storybook/addon-interactions": "catalog:",
     "@storybook/addon-onboarding": "catalog:",
@@ -58,13 +59,13 @@
     "@storybook/react": "catalog:",
     "@storybook/react-vite": "catalog:",
     "@storybook/test": "catalog:",
-    "@types/lodash-es": "catalog:",
     "@types/qs": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:",
     "react-router-dom": "catalog:",
     "storybook": "catalog:",
     "typescript": "catalog:",
-    "unbuild": "catalog:"
+    "unbuild": "catalog:",
+    "vite": "catalog:storybook"
   }
 }

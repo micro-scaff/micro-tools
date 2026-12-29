@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash
-pnpm add @mt-kit/lit lit
+pnpm add @mt-kit/lit lit@^3
 ```
 
 ## 使用

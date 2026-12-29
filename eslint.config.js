@@ -15,7 +15,8 @@ const REACT_FILES = [
 
 export default defineConfig([
   globalIgnores([
-    ".pnpm-store/"
+    ".pnpm-store/",
+    "**/storybook-static/"
   ]),
   {
     files: [
@@ -27,7 +28,6 @@ export default defineConfig([
     ],
     ignores: [
       "./packages-vue/**/*.vue",
-      "./packages-cli/cli-storybook-vue/**/*.vue",
       "./packages-demo/demo-vue/**/*.vue",
       ...REACT_FILES
     ],
@@ -38,7 +38,6 @@ export default defineConfig([
   {
     files: [
       "./packages-vue/**/*.vue",
-      "./packages-cli/cli-storybook-vue/**/*.vue",
       "./packages-demo/demo-vue/**/*.vue"
     ],
     extends: [

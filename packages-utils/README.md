@@ -13,6 +13,8 @@ npm i @mt-kit/utils
 
 ## 使用
 
+Node.js 支持通过包名使用 ESM `import` 和 CommonJS `require`。浏览器使用的 UMD 文件仍为 `lib/index.js`。涉及 DOM 或浏览器存储的函数需在浏览器环境中调用。
+
 [查看使用示例](https://github.com/micro-scaff/micro-tools/tree/main/packages-utils/stories)
 
 ## API

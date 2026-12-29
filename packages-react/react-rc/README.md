@@ -4,6 +4,8 @@ React 基础组件集合，当前提供用于展示键值对的 `KeyValue` 组�
 
 ## 安装
 
+宿主项目需提供 React 18 或更高版本。
+
 ```bash
 pnpm add @mt-kit/react-rc
 ```

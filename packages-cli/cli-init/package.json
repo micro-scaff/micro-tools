@@ -1,0 +1,58 @@
+{
+  "name": "@mt-kit/cli-init",
+  "version": "1.0.0",
+  "description": "为已有项目交互式安装开发配置、组件、Hooks 和工具包",
+  "keywords": [
+    "mt-cli-init",
+    "vue",
+    "react"
+  ],
+  "homepage": "https://micro-scaff.github.io/",
+  "bugs": {
+    "url": "https://github.com/micro-scaff/micro-tools/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/micro-scaff/micro-tools/tree/main/packages-cli/cli-init"
+  },
+  "license": "MIT",
+  "author": "Li Yong",
+  "type": "module",
+  "scripts": {
+    "clear": "rm -fr node_modules dist",
+    "build": "unbuild && node scripts/catalog.mjs",
+    "test": "pnpm run build && tsc --noEmit && node --test test/*.test.mjs",
+    "prepack": "pnpm run build"
+  },
+  "files": [
+    "README.md",
+    "bin",
+    "dist"
+  ],
+  "bin": {
+    "mt-cli-init": "bin/index.mjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "dependencies": {
+    "@clack/prompts": "catalog:",
+    "@manypkg/get-packages": "catalog:",
+    "cac": "catalog:",
+    "execa": "catalog:",
+    "jsonc-parser": "catalog:",
+    "semver": "catalog:",
+    "yaml": "catalog:"
+  },
+  "devDependencies": {
+    "@mt-kit/ts-config": "workspace:^",
+    "@types/node": "catalog:",
+    "@types/semver": "catalog:",
+    "typescript": "catalog:",
+    "unbuild": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.17.0"
+  }
+}

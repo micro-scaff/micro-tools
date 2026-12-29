@@ -1,7 +1,8 @@
 import React from "react";
 
-import styled, {
-  css
+import {
+  css,
+  styled
 } from "styled-components";
 
 import {

@@ -44,7 +44,6 @@
     "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
-    "@ant-design/v5-patch-for-react-19": ">=1.0.0",
     "antd": ">=5.0.0",
     "react": ">=18.0.0",
     "react-dom": ">=18.0.0",
@@ -74,6 +73,7 @@
     "react-router-dom": "catalog:",
     "storybook": "catalog:",
     "typescript": "catalog:",
-    "unbuild": "catalog:"
+    "unbuild": "catalog:",
+    "vite": "catalog:storybook"
   }
 }

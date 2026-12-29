@@ -24,6 +24,10 @@
     "build": "unbuild",
     "prepublishOnly": "pnpm build"
   },
+  "files": [
+    "README.md",
+    "dist"
+  ],
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "exports": {
@@ -51,6 +55,7 @@
     "react-router-dom": "catalog:",
     "storybook": "catalog:",
     "typescript": "catalog:",
-    "unbuild": "catalog:"
+    "unbuild": "catalog:",
+    "vite": "catalog:storybook"
   }
 }

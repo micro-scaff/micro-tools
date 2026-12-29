@@ -65,6 +65,7 @@
     "storybook": "catalog:",
     "typescript": "catalog:",
     "unbuild": "catalog:",
+    "vite": "catalog:storybook",
     "vitest": "catalog:"
   }
 }

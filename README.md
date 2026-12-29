@@ -2,7 +2,7 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/micro-scaff/micro-tools?style=flat-square)](https://github.com/micro-scaff/micro-tools)
 [![License](https://img.shields.io/github/license/micro-scaff/micro-tools?style=flat-square)](./LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-24.20.0-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-%3E%3D10-F69220?style=flat-square&logo=pnpm&logoColor=white)](https://pnpm.io/)
 
 micro-tools 是一个前端工具集，采用 pnpm workspace 管理多个独立 npm 包。仓库包含通用工具函数、Vue/React Hooks、UI 组件、请求封装、Vite 插件和工程配置等内容。
@@ -41,6 +41,15 @@ yarn add @mt-kit/utils
 pnpm add @mt-kit/vue-hooks
 pnpm add @mt-kit/react-hooks
 pnpm add @mt-kit/request-axios
+```
+
+## 在已有项目中接入
+
+在本仓库根目录安装依赖后，用 [mt-cli-init](./packages-cli/cli-init/README.md) 扫描目标项目并交互选择开发配置、组件、Hooks 及其他工具。以下命令分别列出清单和预览变更。去掉 `--dry-run` 后，确认计划才会写入项目。
+
+```bash
+pnpm run init:mt /path/to/project --list
+pnpm run init:mt /path/to/project --dry-run
 ```
 
 ## 包目录
@@ -84,6 +93,7 @@ pnpm add @mt-kit/request-axios
 
 | 包 | 用途 |
 | --- | --- |
+| [`@mt-kit/cli-init`](./packages-cli/cli-init/README.md) | 为已有项目按需安装配置、组件、Hooks 和工具 |
 | [`@mt-kit/cli-run`](./packages-cli/cli-run/README.md) | 在 monorepo 中交互式选择并运行脚本 |
 | [`@mt-kit/eslint-config`](./packages-dev/eslint-config/README.md) | ESLint 共享配置 |
 | [`@mt-kit/prettier-config`](./packages-dev/prettier-config/README.md) | Prettier 共享配置 |
@@ -96,7 +106,7 @@ pnpm add @mt-kit/request-axios
 
 ### 1. 准备环境
 
-- Node.js 22 或更高版本；仓库当前使用的版本见 [`.node-version`](./.node-version)
+- Node.js 版本需满足 `^22.22.2 || >=24.15.0`，本地开发和 CI 推荐使用 [`.node-version`](./.node-version)
 - pnpm 10 或更高版本；仓库锁定的版本见 [`package.json`](./package.json)
 
 如果没有安装 pnpm，可以通过 Corepack 启用：
@@ -113,6 +123,10 @@ git clone https://github.com/micro-scaff/micro-tools.git
 cd micro-tools
 pnpm install
 ```
+
+仓库启用严格 peer 依赖检查。Storybook 8.6.18 的子项目使用 `catalog:storybook` 中的 Vite 6，其他项目沿用默认的 Vite 7。升级 Storybook 时请同步更新核心包和各个 `@storybook/*` 包。
+
+`utils`、`conf` 和 `env` 的 TypeScript 源码可用 `../is-object` 这样的目录简写。请使用包内的构建或监听脚本，脚本会通过 `tsc-alias` 为生成的 JavaScript 和类型声明补全 Node.js ESM 所需的文件路径。
 
 ### 3. 启动开发任务
 
@@ -141,8 +155,11 @@ pnpm --filter @mt-kit/vue-hooks storybook
 # 构建所有包
 pnpm build
 
-# 串行构建所有包，便于定位构建失败的子包
+# 串行构建所有包，并验证 Node.js 入口与 Vite 配置类型
 pnpm run build:check
+
+# 构建各包的 Storybook，检查静态首页、预览页和示例索引
+pnpm run check:storybook
 
 # 检查 Markdown、拼写、包配置、依赖、样式和代码
 pnpm run lint:md
@@ -153,6 +170,7 @@ pnpm run lint:css
 pnpm run lint:eslint
 pnpm run lint:prettier
 pnpm run test:dev-configs
+pnpm run test:cli-init
 ```
 
 `lint:css` 和 `lint:prettier` 只检查文件。需要自动修复时，运行 `pnpm run lint:css:fix` 或 `pnpm run lint:prettier:fix`。
@@ -165,7 +183,7 @@ pnpm run test:dev-configs
 
 ```text
 packages-agent/         Agent 和 Skills 相关内容
-packages-cli/           CLI 与 Storybook 工具
+packages-cli/           项目初始化与脚本运行工具
 packages-components/    与框架无关的 UI 组件
 packages-conf/          配置文件处理
 packages-demo/          示例项目

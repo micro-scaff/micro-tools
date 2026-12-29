@@ -1,0 +1,7 @@
+{
+  "extends": "@mt-kit/ts-config/node.json",
+  "compilerOptions": {
+    "composite": false
+  },
+  "include": ["src", "build.config.ts"]
+}

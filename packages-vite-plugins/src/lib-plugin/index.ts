@@ -1,4 +1,4 @@
-import {
+import type {
   Plugin,
   UserConfig
 } from "vite";
@@ -44,7 +44,7 @@ export interface ILibPluginOptions {
  * @param options 插件配置选项
  * @returns Vite 插件对象
  */
-export default function libPlugin(options: ILibPluginOptions): Plugin {
+export default function libPlugin(options: ILibPluginOptions) {
 
   // 解构赋值并设置默认值，方便配置和维护
   const {
@@ -61,9 +61,10 @@ export default function libPlugin(options: ILibPluginOptions): Plugin {
   // 获取当前工作目录，避免重复调用 process.cwd()
   const cwd = process.cwd();
 
+  // 只公开实际实现的钩子，避免把不同 Vite 主版本的全部 Plugin 类型带给调用方。
   return {
     name: "vite-plugin-lib-config",
-    config: (): UserConfig => {
+    config: () => {
 
       // 判断是否处于 watch 模式（监听文件变更）
       const isWatchMode = process.argv.includes("--watch");
@@ -77,7 +78,7 @@ export default function libPlugin(options: ILibPluginOptions): Plugin {
             // 解析入口文件的绝对路径
             entry: resolve(cwd, entry),
             name,
-            fileName: format => {
+            fileName: (format: string) => {
               return `${fileName}.${format}.js`;
             },
             formats: [
@@ -99,7 +100,7 @@ export default function libPlugin(options: ILibPluginOptions): Plugin {
           // 非 watch 模式下清空输出目录，保证输出干净
           emptyOutDir: !isWatchMode
         }
-      };
+      } satisfies UserConfig;
     }
-  };
+  } satisfies Plugin;
 }

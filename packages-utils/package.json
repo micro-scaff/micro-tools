@@ -25,11 +25,12 @@
   },
   "license": "ISC",
   "author": "Li Yong",
+  "type": "module",
   "scripts": {
-    "build:webpack": "rm -fr lib && webpack --config webpack.config.js",
-    "build:tsc": "rm -fr dist && tsc",
+    "build:webpack": "rm -fr lib && webpack --config webpack.config.cjs",
+    "build:tsc": "rm -fr dist && tsc && tsc-alias --resolve-full-paths",
     "build": "pnpm run build:webpack && pnpm run build:tsc",
-    "dev": "tsc --watch & webpack --watch",
+    "dev": "tsc --watch & tsc-alias --resolve-full-paths --watch & webpack --watch",
     "clear": "rm -fr node_modules && rm -fr dist && rm -fr lib",
     "prepublishOnly": "pnpm run build"
   },
@@ -40,7 +41,7 @@
     "lib",
     "src"
   ],
-  "main": "./lib/index.js",
+  "main": "./lib/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "imports": {
@@ -50,7 +51,7 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
-      "require": "./lib/index.js"
+      "require": "./lib/index.cjs"
     }
   },
   "publishConfig": {
@@ -61,6 +62,7 @@
     "@types/node": "catalog:",
     "fork-ts-checker-webpack-plugin": "catalog:",
     "ts-loader": "catalog:",
+    "tsc-alias": "catalog:",
     "typescript": "catalog:",
     "webpack": "catalog:",
     "webpack-cli": "catalog:"

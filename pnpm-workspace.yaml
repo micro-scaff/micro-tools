@@ -1,10 +1,14 @@
 packages:
+  - packages-*
   - packages*/**
-  - envs
 overrides:
   typescript: ^5.9.3
   # Hooks 插件会加载 zod-validation-error/v4，v3.5.4 没有该入口。
   "eslint-plugin-react-hooks>zod-validation-error": ^4.0.0
+# Storybook 8 的 Vite 构建器仅支持 Vite 4–6。
+catalogs:
+  storybook:
+    vite: 6.4.4
 catalog:
   "@ant-design/v5-patch-for-react-19": ^1.0.3
   "@changesets/cli": ^2.29.5
@@ -17,18 +21,18 @@ catalog:
   "@eslint/js": ^10.0.1
   "@faker-js/faker": ^9.7.0
   "@manypkg/get-packages": ^3.1.0
-  "@storybook/addon-essentials": ^8.6.14
-  "@storybook/addon-interactions": ^8.6.12
-  "@storybook/addon-onboarding": ^8.6.12
-  "@storybook/blocks": ^8.6.14
-  "@storybook/experimental-addon-test": ^8.6.14
-  "@storybook/react": ^8.6.12
-  "@storybook/react-vite": ^8.6.12
-  "@storybook/test": ^8.6.14
-  "@storybook/vue3": ^8.6.12
-  "@storybook/vue3-vite": ^8.6.12
-  "@storybook/web-components": 8.6.14
-  "@storybook/web-components-vite": 8.6.14
+  "@storybook/addon-essentials": 8.6.18
+  "@storybook/addon-interactions": 8.6.18
+  "@storybook/addon-onboarding": 8.6.18
+  "@storybook/blocks": 8.6.18
+  "@storybook/experimental-addon-test": 8.6.18
+  "@storybook/react": 8.6.18
+  "@storybook/react-vite": 8.6.18
+  "@storybook/test": 8.6.18
+  "@storybook/vue3": 8.6.18
+  "@storybook/vue3-vite": 8.6.18
+  "@storybook/web-components": 8.6.18
+  "@storybook/web-components-vite": 8.6.18
   "@stylistic/eslint-plugin": ^5.10.0
   "@stylistic/stylelint-plugin": ^3.1.3
   "@tailwindcss/postcss": ^4
@@ -39,6 +43,7 @@ catalog:
   "@types/qs": ^6.9.18
   "@types/react": ^19
   "@types/react-dom": ^19
+  "@types/semver": ^7.7.0
   "@typescript-eslint/eslint-plugin": ^8.62.1
   "@typescript-eslint/parser": ^8.62.1
   "@vite-pwa/vitepress": ^1.0.0
@@ -48,10 +53,8 @@ catalog:
   antd: ^5.27.3
   axios: ^1.9.0
   axios-mock-adapter: ^2.1.0
-  browserslist: ^4.24.4
   cac: ^6.7.14
   commitizen: ^4.3.1
-  commitlint: ^19.8.0
   cspell: ^8.18.1
   cz-git: ^1.11.1
   defu: ^6.1.4
@@ -86,6 +89,7 @@ catalog:
   h3: ^1.15.3
   husky: ^9.1.7
   jsonc-eslint-parser: ^3.1.0
+  jsonc-parser: ^3.3.1
   jsonwebtoken: ^9.0.2
   lint-staged: ^15.5.0
   lit: ^3.3.1
@@ -107,7 +111,8 @@ catalog:
   react-router-dom: ^7.5.0
   resize-observer-polyfill: ^1.5.1
   rollup-plugin-postcss: ^4.0.2
-  storybook: 8.6.14
+  semver: ^7.8.5
+  storybook: 8.6.18
   styled-components: ^6.1.19
   stylelint: ^16.17.0
   stylelint-config-recess-order: ^6.0.0
@@ -119,9 +124,9 @@ catalog:
   stylelint-processor-styled-components: ^1.10.0
   tailwindcss: ^4
   ts-loader: ^9.5.2
+  tsc-alias: ^1.9.12
   typescript: ^5.9.3
   unbuild: ^3.5.0
-  unfetch: ^4.2.0
   vite: ^7.2.4
   vite-plugin-dts: ^4.5.3
   vite-plugin-vue-devtools: ^8.0.5
@@ -133,3 +138,4 @@ catalog:
   vue-tsc: ^3.1.5
   webpack: ^5.98.0
   webpack-cli: ^6.0.1
+  yaml: ^2.9.1

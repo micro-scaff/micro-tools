@@ -32,6 +32,8 @@ yarn add @mt-kit/react-ant-design-extra
 pnpm add @mt-kit/react-ant-design-extra
 ```
 
+支持 React 18 及以上版本。使用 React 19 和 Ant Design 5 时，可按需安装 `@ant-design/v5-patch-for-react-19` 并在应用入口导入。React 18 项目无需安装此补丁。
+
 ### 基础用法
 
 ```tsx

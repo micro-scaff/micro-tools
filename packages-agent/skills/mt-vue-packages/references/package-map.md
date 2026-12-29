@@ -23,5 +23,5 @@
 - 这些包均声明 `vue >=3.5.0` 为 peer dependency。
 - `vue-element-plus-extra` 还声明 `element-plus >=2.11.4` 为 peer dependency。
 - `vue-echarts` 还声明 `echarts >=5.6.0` 为 peer dependency，并依赖 `@mt-kit/vue-hooks` 和 `@mt-kit/utils`。
-- `vue-hooks` 还声明 `vue-router >=4.6.0` 为 peer dependency，使用 `useLocationQuery` 时需要在 Vue app 中安装路由。清单中的常规依赖为 `lodash-es` 和 `resize-observer-polyfill`。
+- `vue-hooks` 还声明 `vue-router >=4.6.0` 为 peer dependency，使用 `useLocationQuery` 时需要在 Vue app 中安装路由。运行时依赖为 `lodash-es` 和 `resize-observer-polyfill`，公开类型依赖 `@mt-kit/types`。
 - `vue-config` 和 `vue-directives` 的 `package.json` 依赖 `@mt-kit/components`，外部项目需要能解析这个包。

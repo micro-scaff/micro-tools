@@ -8,6 +8,14 @@ import {
 } from "@mt-kit/vite-plugins";
 
 export default defineConfig({
+
+  // 让 Emotion 在运行时检测 DOM，避免在 Node 导入时直接访问 document。
+  resolve: {
+    conditions: [
+      "module",
+      "development|production"
+    ]
+  },
   build: {
     cssCodeSplit: false
   },

@@ -10,6 +10,8 @@ Vite 插件集合，提供库构建、TypeScript 类型生成等常用插件。
 
 ## 安装
 
+宿主项目需提供 Vite 6 或 Vite 7。
+
 ```bash
 npm install @mt-kit/vite-plugins -D
 ```

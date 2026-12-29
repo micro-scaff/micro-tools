@@ -40,6 +40,9 @@
     "access": "public",
     "registry": "https://registry.npmjs.org"
   },
+  "peerDependencies": {
+    "vite": "^6.0.0 || ^7.0.0"
+  },
   "devDependencies": {
     "@mt-kit/ts-config": "workspace:^",
     "@types/node": "catalog:",

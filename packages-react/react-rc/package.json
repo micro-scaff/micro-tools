@@ -21,9 +21,13 @@
     "storybook": "storybook dev",
     "build-storybook": "storybook build",
     "clear": "rm -fr node_modules && rm -fr dist",
-    "build": " rm -fr dist && unbuild",
+    "build": "rm -fr dist && unbuild",
     "prepublishOnly": "pnpm build"
   },
+  "files": [
+    "README.md",
+    "dist"
+  ],
   "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "exports": {
@@ -35,6 +39,9 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
   },
   "dependencies": {
     "lodash-es": "catalog:",
@@ -55,6 +62,7 @@
     "react-router-dom": "catalog:",
     "storybook": "catalog:",
     "typescript": "catalog:",
-    "unbuild": "catalog:"
+    "unbuild": "catalog:",
+    "vite": "catalog:storybook"
   }
 }

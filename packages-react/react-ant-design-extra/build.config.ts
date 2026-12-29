@@ -20,8 +20,7 @@ export default defineBuildConfig({
       "react-router-dom",
 
       // Ant Design 相关
-      "antd",
-      "@ant-design/v5-patch-for-react-19"
+      "antd"
     ],
     esbuild: {
       target: "esnext",

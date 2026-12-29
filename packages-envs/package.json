@@ -18,8 +18,8 @@
   "author": "Li Yong",
   "type": "module",
   "scripts": {
-    "build": "rm -fr dist && tsc",
-    "start": "tsc --watch",
+    "build": "rm -fr dist && tsc && tsc-alias --resolve-full-paths",
+    "start": "tsc --watch & tsc-alias --resolve-full-paths --watch",
     "clear": "rm -fr node_modules && rm -fr dist",
     "prepublishOnly": "npm run build"
   },
@@ -37,6 +37,7 @@
   },
   "devDependencies": {
     "@mt-kit/ts-config": "workspace:^",
+    "tsc-alias": "catalog:",
     "typescript": "catalog:"
   }
 }

@@ -48,12 +48,12 @@
     "vue-router": ">=4.6.0"
   },
   "dependencies": {
+    "@mt-kit/types": "workspace:^",
     "lodash-es": "catalog:",
     "resize-observer-polyfill": "catalog:"
   },
   "devDependencies": {
     "@mt-kit/ts-config": "workspace:^",
-    "@mt-kit/types": "workspace:^",
     "@mt-kit/utils": "workspace:^",
     "@mt-kit/vite-plugins": "workspace:^",
     "@storybook/addon-essentials": "catalog:",
@@ -69,7 +69,7 @@
     "@vitejs/plugin-vue-jsx": "catalog:",
     "storybook": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:",
+    "vite": "catalog:storybook",
     "vite-plugin-dts": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:",

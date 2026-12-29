@@ -40,6 +40,9 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
+  "peerDependencies": {
+    "lit": "^3.0.0"
+  },
   "devDependencies": {
     "@chromatic-com/storybook": "catalog:",
     "@mt-kit/ts-config": "workspace:^",
@@ -52,6 +55,7 @@
     "lit": "catalog:",
     "storybook": "catalog:",
     "typescript": "catalog:",
-    "unbuild": "catalog:"
+    "unbuild": "catalog:",
+    "vite": "catalog:storybook"
   }
 }

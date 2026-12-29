@@ -17,7 +17,7 @@
 
 ### 安装
 
-需要 Node.js 22.13 以上的 22.x 版本，或 Node.js 24 及以上。使用 ESLint 10.4 及以上的 10.x 版本。配合 `@mt-kit/ts-config` 使用时，选择 TypeScript 5.9 或 6.0。
+Node.js 版本需满足 `^22.22.2 || >=24.15.0`。使用 ESLint 10.4 及以上的 10.x 版本。配合 `@mt-kit/ts-config` 使用时，选择 TypeScript 5.9 或 6.0。
 
 ```bash
 # 使用 npm
