@@ -1,0 +1,4 @@
+# 各包的 CHANGELOG.md 由 Changesets 生成，保留其默认列表格式。
+ignores:
+  - "**/CHANGELOG.md"
+  - "**/node_modules/**"

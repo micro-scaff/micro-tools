@@ -37,7 +37,7 @@
     "build:check": "pnpm --filter \"./packages-**\" --workspace-concurrency=1 build && pnpm --filter \"./packages-**/**\" --workspace-concurrency=1 build && pnpm run test:build",
     "test:build": "node --test packages-dev/build.test.mjs && tsc --noEmit --skipLibCheck --strict --target ES2022 --module ESNext --moduleResolution bundler packages-vue/*/vite.config.ts packages-vue/*/.storybook/main.ts packages-vue/*/.storybook/vite.config.ts packages-style/vite.config.ts",
     "check:storybook": "pnpm -r --workspace-concurrency=2 run build-storybook && node --test packages-dev/storybook.test.mjs",
-    "lint:md": "markdownlint-cli2 ./packages-**/**/*.md",
+    "lint:md": "markdownlint-cli2 \"packages-*/**/*.md\"",
     "lint:cspell": "cspell lint **/*.ts **/README.md **/*.tsx **/*.vue --no-progress",
     "lint:PkgJson": "npmPkgJsonLint --ignorePath .npmpackagejsonlintrc-ignore \"./packages-**/**/package.json\"",
     "lint:depcheck": "depcheck",
