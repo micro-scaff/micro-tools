@@ -1,3 +1,7 @@
+/**
+ * 根据所选配置包和项目现状规划文件与脚本变更。
+ * 预览和切换策略时都可以重新计算计划，实际写入由 applyPlan 负责。
+ */
 import * as jsonc from "jsonc-parser";
 
 import {
@@ -9,6 +13,7 @@ import {
   join
 } from "node:path";
 
+/** 项目检测结果及用户选择。cwd 指向目标包，工作区中各子包独立检查配置。 */
 interface IConfigOptions {
   cwd: string;
   framework: "vue" | "react" | "base" | "node";
@@ -20,6 +25,7 @@ interface IConfigOptions {
   strategy: "skip" | "merge" | "overwrite";
 }
 
+/** files 保存相对路径和变更后的完整文本，scripts 只包含需要新增的命令。 */
 interface IConfigPlan {
   files: {
     path: string;
@@ -29,10 +35,15 @@ interface IConfigPlan {
   warnings: string[];
 }
 
+/** 校验 JSON 对象，排除 typeof 同样返回 "object" 的 null 和数组。 */
 function isObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
+/**
+ * 区分文件缺失和文件内容为空，只有缺失时才返回 undefined。
+ * 用 lstat 检查路径本身，拒绝符号链接、多重硬链接和非常规文件。
+ */
 function readConfig(cwd: string, file: string): string | undefined {
   const path = join(cwd, file);
 
@@ -51,8 +62,8 @@ function readConfig(cwd: string, file: string): string | undefined {
   return readFileSync(path, "utf8");
 }
 
-// JSONC 文件可能带有 Unicode 字节序标记。
 // cspell:ignore FEFF
+/** 忽略开头的字节序标记，允许 JSONC 注释和尾逗号。有解析错误时丢弃不完整的结果。 */
 function parseConfig(text: string): Record<string, unknown> | undefined {
   const errors: jsonc.ParseError[] = [];
 
@@ -63,7 +74,7 @@ function parseConfig(text: string): Record<string, unknown> | undefined {
   return errors.length > 0 || !isObject(value) ? undefined : value;
 }
 
-// 只编辑需要增加的属性，保留 JSONC 注释、路径别名和已有预设的优先级。
+/** 按属性增量合并 tsconfig，保留注释和已有选项。字段结构不符合预期时交给调用方提示。 */
 function mergeTsconfig(text: string, config: Record<string, unknown>, preset: string, defaults: Record<string, unknown>): string | undefined {
   const inherited = config.extends;
 
@@ -75,6 +86,7 @@ function mergeTsconfig(text: string, config: Record<string, unknown>, preset: st
     return undefined;
   }
 
+  // 编辑时暂时移除字节序标记，按原文的缩进和换行风格插入内容，返回前再补回标记。
   const bom = text.startsWith("\u{FEFF}") ? "\u{FEFF}" : "";
 
   let output = text.slice(bom.length);
@@ -87,6 +99,7 @@ function mergeTsconfig(text: string, config: Record<string, unknown>, preset: st
     eol: output.includes("\r\n") ? "\r\n" : "\n"
   };
 
+  /** 上一次修改会改变字符偏移量，每次都在最新文本上计算并应用编辑。 */
   function edit(path: (string | number)[], value: unknown, isArrayInsertion = false): void {
     output = jsonc.applyEdits(output, jsonc.modify(output, path, value, {
       formattingOptions,
@@ -94,6 +107,7 @@ function mergeTsconfig(text: string, config: Record<string, unknown>, preset: st
     }));
   }
 
+  // TypeScript 中后面的预设可以覆盖前面的同名选项，因此把缺少的预设插到最前面。
   if (Array.isArray(inherited)) {
     if (!inherited.includes(preset)) {
       edit([
@@ -110,6 +124,7 @@ function mergeTsconfig(text: string, config: Record<string, unknown>, preset: st
     ] : preset);
   }
 
+  // 只补齐当前文件未显式声明的选项，保留 false、空数组等有效取值。
   for (const [
     key,
     value
@@ -125,6 +140,10 @@ function mergeTsconfig(text: string, config: Record<string, unknown>, preset: st
   return bom + output;
 }
 
+/**
+ * 找到实际参与类型检查的配置，将文件变更和警告加入计划，并返回对应的检查命令。
+ * 无法确定目标或处理已有配置时返回 undefined，调用方也会跳过 typecheck 脚本。
+ */
 function planTypescript(options: IConfigOptions, plan: IConfigPlan): string | undefined {
   const {
     cwd, framework, next, strategy, typescript
@@ -152,6 +171,8 @@ function planTypescript(options: IConfigOptions, plan: IConfigPlan): string | un
     text = readConfig(cwd, path);
     config = text === undefined ? undefined : parseConfig(text);
   } else if (text === undefined) {
+
+    // 没有根配置时先复用框架对应的独立文件。若只有 jsconfig.json，留给用户迁移。
     const standalone = readConfig(cwd, target);
 
     if (standalone !== undefined) {
@@ -165,6 +186,7 @@ function planTypescript(options: IConfigOptions, plan: IConfigPlan): string | un
     }
   }
 
+  // 即使选择覆盖，也保留解析失败的文件，避免丢失尚未修复的配置。
   if (text !== undefined && !config) {
     plan.warnings.push(`${path} 无法解析，已保留原文件。`);
 
@@ -173,6 +195,8 @@ function planTypescript(options: IConfigOptions, plan: IConfigPlan): string | un
 
   const preset = `@mt-kit/ts-config/${framework === "base" ? "app" : framework}.json`;
 
+  // Vue 和通用 Web 预设继承了仅生成声明文件的设置，类型检查时将其关闭。
+  // React 预设自带 Next.js 插件，普通 React 项目用空数组取消继承该插件。
   const defaults = {
     ...(!typescript && {
       allowJs: true
@@ -185,6 +209,7 @@ function planTypescript(options: IConfigOptions, plan: IConfigPlan): string | un
     })
   };
 
+  // 新建或覆盖时默认只做类型检查。合并时不强制写入 noEmit，避免改变已有构建的输出。
   const fresh = `${JSON.stringify({
     extends: preset,
     compilerOptions: {
@@ -222,11 +247,13 @@ function planTypescript(options: IConfigOptions, plan: IConfigPlan): string | un
     });
   }
 
+  // skip 仅保留原文件，仍可补充检查命令。显式指定子配置，避免检查到仅含引用的入口。
   const command = framework === "vue" ? "vue-tsc" : "tsc";
 
   return `${command} --noEmit${path === "tsconfig.json" ? "" : ` -p ${path}`}`;
 }
 
+/** 仅为选中的工具规划配置文件和脚本。已有配置需要人工处理时，将原因记录到 warnings。 */
 export function planConfigs(options: IConfigOptions): IConfigPlan {
   const {
     cwd, selected, scripts, strategy, framework, tailwind
@@ -242,6 +269,7 @@ export function planConfigs(options: IConfigOptions): IConfigPlan {
 
   const pkg = parseConfig(readConfig(cwd, "package.json") ?? "{}") ?? {};
 
+  /** 所有策略均保留同名脚本，只有命令不同才需要提示。 */
   function script(key: string, command: string): void {
     if (!Object.hasOwn(scripts, key)) {
       plan.scripts[key] = command;
@@ -250,7 +278,10 @@ export function planConfigs(options: IConfigOptions): IConfigPlan {
     }
   }
 
-  // JS 配置可能执行任意代码。只比较文本，避免动态导入和基于正则的源码改写。
+  /**
+   * 若 package.json 已声明该工具的配置，直接保留。否则按候选文件名查找已有配置。
+   * JS 配置可能执行任意代码，只比较文本，不动态导入或自动合并源码。
+   */
   function moduleConfig(key: string, filename: string, alternatives: RegExp, content: string): void {
     if (Object.hasOwn(pkg, key)) {
       plan.warnings.push(`已保留 package.json 中的 ${key} 配置，跳过 ${filename}。`);
@@ -271,6 +302,8 @@ export function planConfigs(options: IConfigOptions): IConfigPlan {
     }
 
     if (text !== undefined) {
+
+      // 模板使用 ESM 语法。仅允许覆盖唯一且明确为 ESM 的文件，其他情况提供手动合并示例。
       const esm = path.endsWith(".mjs") || (path.endsWith(".js") && pkg.type === "module");
 
       if (strategy !== "overwrite" || !esm || existing.length !== 1) {
@@ -295,6 +328,7 @@ export function planConfigs(options: IConfigOptions): IConfigPlan {
       return (/^\.eslintrc(?:\.(?:c?js|json|ya?ml))?$/u).test(file);
     });
 
+    // 只有旧版配置时，新增的 ESLint 10 脚本无法沿用原规则，因此连同配置一起跳过。
     if (legacy && entries.every(file => {
       return !flat.test(file);
     })) {
@@ -307,9 +341,13 @@ export function planConfigs(options: IConfigOptions): IConfigPlan {
   }
 
   if (selected.includes("@mt-kit/prettier-config")) {
+
+    // 仅在检测到 Tailwind CSS 时启用带类名排序插件的预设。
     const preset = `@mt-kit/prettier-config${tailwind ? "/default" : ""}`;
 
     moduleConfig("prettier", ".prettierrc.mjs", /^(?:prettier\.config\.[cm]?[jt]s|\.prettierrc(?:\.(?:[cm]?[jt]s|json5?|ya?ml|toml))?)$/u, `export { default } from "${preset}";\n`);
+
+    // 同时选择 ESLint 时缩小 Prettier 的处理范围，避免两个工具重复格式化源码。
     const files = selected.includes("@mt-kit/eslint-config") ? "\"**/*.{json5,md,mdx,yaml,yml}\"" : ".";
 
     const command = `prettier ${files} "!**/{pnpm-lock.yaml,package-lock.json,npm-shrinkwrap.json}" --no-error-on-unmatched-pattern`;
@@ -321,6 +359,7 @@ export function planConfigs(options: IConfigOptions): IConfigPlan {
   if (selected.includes("@mt-kit/stylelint-config")) {
     const suffix = framework === "vue" || framework === "react" ? `/${framework}` : "";
 
+    // Vue 单文件组件的样式也需要检查，因此将 .vue 文件一并交给 Stylelint。
     const files = framework === "vue" ? "**/*.{css,vue}" : "**/*.css";
 
     const alternatives = /^(?:stylelint\.config\.[cm]?[jt]s|\.stylelintrc(?:\.(?:[cm]?[jt]s|json|ya?ml))?)$/u;

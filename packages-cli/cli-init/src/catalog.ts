@@ -1,3 +1,7 @@
+/**
+ * 从工具仓库生成并加载 CLI 的可选包清单。
+ * 规划依赖时，再将这里的推荐版本和约束与目标项目的实际依赖进行比对。
+ */
 import {
   getPackagesSync
 } from "@manypkg/get-packages";
@@ -20,6 +24,7 @@ import {
 
 type TVersions = Record<string, string>;
 
+/** 键的顺序也是交互菜单的默认分组顺序，CLI 会根据项目框架调整展示顺序。 */
 const groups = {
   config: "工程配置",
   vue: "Vue 组件、Hooks 和指令",
@@ -74,21 +79,32 @@ const descriptions: TVersions = {
 
 type TGroup = keyof typeof groups;
 
+/** 单个可选包的展示信息和依赖检查所需的约束。 */
 interface IPackage {
   name: string;
+
+  /** 写入目标项目时建议使用的版本范围。 */
   version: string;
   group: TGroup;
   description: string;
+
+  /** 从 peerDependencies 中提取的必需对等依赖，由目标项目提供。 */
   peers: TVersions;
+
+  /** 运行依赖中同属清单的工作区包，供规划阶段递归检查其版本约束。 */
   requires: string[];
+
+  /** 来自 engines.node，用于检查运行 CLI 的 Node.js 版本。 */
   node?: string;
 }
 
+/** 可选包清单和补齐配套依赖时使用的默认版本表。 */
 interface ICatalog {
   packages: IPackage[];
   versions: TVersions;
 }
 
+/** 构建清单所需的工作区包或第三方工具的 package.json 字段。 */
 interface IManifest {
   name: string;
   version: string;
@@ -101,6 +117,7 @@ interface IManifest {
   peerDependenciesMeta?: Record<string, {optional?: boolean}>;
 }
 
+/** 按仓库顶层目录分组。未单独归类的目录中，带命令行入口的包归入工程工具。 */
 function groupOf(pkg: IManifest, directory: string): TGroup {
   switch (directory) {
     case "packages-dev": {
@@ -123,11 +140,13 @@ function groupOf(pkg: IManifest, directory: string): TGroup {
   }
 }
 
+/** 从工具仓库生成清单，供本地运行和构建时写入 dist/catalog.json 共用。 */
 function scanCatalog(root: string): ICatalog {
   const {
     catalog, catalogs
   } = parse(readFileSync(join(root, "pnpm-workspace.yaml"), "utf8"));
 
+  // 排除私有包和初始化工具自身，剩余包名同时用于识别包之间的内部依赖。
   const workspace = getPackagesSync(root).packages.filter(({
     packageJson
   }) => {
@@ -142,6 +161,7 @@ function scanCatalog(root: string): ICatalog {
 
   const packages: IPackage[] = [];
 
+  /** 将 catalog: 和 catalog:名称 展开为版本值，缺少映射时中止清单生成。 */
   const resolve = (name: string, range: string): string => {
     if (!range.startsWith("catalog:")) {
       return range;
@@ -158,6 +178,7 @@ function scanCatalog(root: string): ICatalog {
     return value;
   };
 
+  /** 将工作区包和第三方工具转换为统一的清单条目。 */
   function add(pkg: IManifest, group: TGroup, version: string): void {
     const peers: TVersions = {};
 
@@ -167,6 +188,8 @@ function scanCatalog(root: string): ICatalog {
       name,
       range
     ] of required) {
+
+      // 可选的对等依赖缺失时无需补装，避免将其列为安装前提。
       if (!pkg.peerDependenciesMeta?.[name]?.optional) {
         peers[name] = resolve(name, range);
       }
@@ -185,12 +208,14 @@ function scanCatalog(root: string): ICatalog {
     });
   }
 
+  // 工作区包以自身版本生成兼容范围，目标项目无需支持 workspace: 协议。
   for (const {
     dir, packageJson: pkg
   } of workspace) {
     add(pkg, groupOf(pkg, relative(root, dir).split(sep)[0]), `^${pkg.version}`);
   }
 
+  // 第三方工具来自仓库根项目的开发依赖，跳过已收录的内部包和工作区引用。
   const dev: TVersions = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).devDependencies;
 
   for (const [
@@ -205,6 +230,7 @@ function scanCatalog(root: string): ICatalog {
 
     const version = resolve(name, spec);
 
+    // 推荐版本沿用根项目的声明。已安装的包只提供描述、对等依赖和 Node.js 版本要求等信息。
     const pkg = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {
       name,
       version
@@ -223,7 +249,10 @@ function scanCatalog(root: string): ICatalog {
   };
 }
 
-// Published copies carry the same inventory, without depending on the consumer's workspace.
+/**
+ * 根据当前模块的位置识别源码仓库。本地开发时实时扫描，发布后读取随包附带的快照，
+ * 避免把用户执行命令的工作目录误当作清单来源。
+ */
 function loadCatalog(): ICatalog {
   const root = fileURLToPath(new URL("../../../", import.meta.url));
 

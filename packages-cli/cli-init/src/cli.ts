@@ -1,3 +1,7 @@
+/**
+ * 处理命令行参数和终端交互。交互模式和脚本模式共用同一套规划逻辑，
+ * 选包、处理冲突和预览都在写入前完成。
+ */
 import {
   cancel,
   confirm,
@@ -41,6 +45,8 @@ import {
 type TProject = Awaited<ReturnType<typeof detect>>;
 type TCatalog = ReturnType<typeof loadCatalog>;
 type TStrategy = "skip" | "merge" | "overwrite";
+
+/** cac 解析后的命令行选项。未指定的包、框架和配置策略由交互选择或默认规则决定。 */
 interface IOptions {
   dryRun?: boolean;
   list?: boolean;
@@ -51,6 +57,7 @@ interface IOptions {
   strategy?: TStrategy;
 }
 
+/** 键用于校验 --framework，值用于项目摘要和框架选择菜单。 */
 const frameworks = {
   vue: "Vue",
   react: "React",
@@ -58,8 +65,10 @@ const frameworks = {
   base: "通用 Web"
 };
 
+// 由 run 统一处理用户取消，避免把它当成命令执行失败。
 const cancelled = Symbol("cancelled");
 
+/** 将提示组件的取消信号转成统一标记。确认框返回的 false 仍由各步骤自行处理。 */
 function answer<T>(value: T | symbol): T {
   if (isCancel(value)) {
     throw cancelled;
@@ -68,6 +77,7 @@ function answer<T>(value: T | symbol): T {
   return value;
 }
 
+/** 生成项目摘要。仅当框架为 React 且项目声明了 next 时，才将框架显示为 Next.js。 */
 function describe(project: TProject): string {
   return [
     project.name,
@@ -79,6 +89,7 @@ function describe(project: TProject): string {
   ].filter(Boolean).join(" · ");
 }
 
+/** 将依赖表格式化为终端清单，保留原始版本号或版本范围。 */
 function versions(entries: Record<string, string>): string {
   return Object.entries(entries).map(([
     key,
@@ -88,6 +99,10 @@ function versions(entries: Record<string, string>): string {
   }).join("、");
 }
 
+/**
+ * 按分组收集用户实际勾选的包。默认配置仅用于预选，用户可以清空任意一组。
+ * 提示中只列出各包直接声明的必需对等依赖，完整的依赖检查交给 planDependencies。
+ */
 async function choosePackages(project: TProject, catalog: TCatalog): Promise<string[]> {
   const initial = defaults(project, catalog);
 
@@ -95,6 +110,7 @@ async function choosePackages(project: TProject, catalog: TCatalog): Promise<str
 
   const order = Object.keys(groups) as (keyof typeof groups)[];
 
+  // 分组默认按工程配置、Vue、React 排列。优先展示当前框架，同时保留另一组供选择。
   if (project.framework === "react") {
     order.splice(1, 2, "react", "vue");
   }
@@ -110,6 +126,7 @@ async function choosePackages(project: TProject, catalog: TCatalog): Promise<str
 
     const primary = group === project.framework;
 
+    // 与版本检查使用相同的优先级，尚未安装时也能展示 package.json 中的声明。
     const options = items.map(item => {
       const version = project.installed[item.name] ?? project.dependencies[item.name];
 
@@ -145,9 +162,14 @@ async function choosePackages(project: TProject, catalog: TCatalog): Promise<str
   return chosen;
 }
 
+/**
+ * 根据目标目录生成并展示变更计划。每次调整选包或配置策略，都重新计算受影响的计划，
+ * 使最终预览和传给 applyPlan 的内容一致。
+ */
 async function initialize(dir: string, options: IOptions): Promise<void> {
   const dryRun = options.dryRun || options.json;
 
+  // --dry-run 允许交互选包。--json 始终只读且关闭提示，方便调用方直接解析标准输出。
   const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY && !options.yes && !options.list && !options.json);
 
   if (options.framework && !Object.hasOwn(frameworks, options.framework)) {
@@ -162,12 +184,14 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
     throw new Error("--strategy 仅支持 skip、merge、overwrite");
   }
 
+  // 标准输入或输出未连接终端时无法交互确认，只有显式传入 --yes 才允许写入。
   if (!interactive && !options.yes && !options.list && !dryRun) {
     throw new Error("非交互式执行请先使用 --dry-run 预览，写入时请加 --yes。");
   }
 
   let cwd = dir;
 
+  // 从工作区根目录交互启动时可切换到子包。脚本模式始终使用传入的目录。
   if (interactive) {
     intro("MT Kit · 初始化已有项目");
     const projects = await targets(dir);
@@ -191,6 +215,7 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
 
   const catalog = loadCatalog();
 
+  // 仅覆盖框架选择，TypeScript、Tailwind 等特征仍取自目标项目。
   if (options.framework) {
     project.framework = options.framework;
   }
@@ -199,6 +224,7 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
     console.info(`${describe(project)}\n${project.cwd}`);
   }
 
+  // --list 到此结束。与 --json 组合时返回项目和可选包，跳过后续选包和规划。
   if (options.list) {
     if (options.json) {
       console.info(JSON.stringify({
@@ -242,6 +268,7 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
 
   let selected: string[];
 
+  // --packages 完整替代默认选择。按首次出现的顺序去重，包名合法性由依赖规划统一检查。
   if (options.packages === undefined) {
     selected = interactive ? await choosePackages(project, catalog) : defaults(project, catalog);
   } else {
@@ -258,6 +285,7 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
 
   let deps = planDependencies(project, catalog, selected);
 
+  // 先处理版本冲突，以免用户跳过某个包后，还被询问是否安装它独有的配套依赖。
   if (interactive && deps.conflicts.length > 0) {
     log.warn(deps.conflicts.join("\n"));
 
@@ -270,12 +298,14 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
       throw cancelled;
     }
 
+    // 移除冲突包后从头计算，保留其他包仍然需要的共享依赖。
     selected = selected.filter(name => {
       return !deps.blocked.includes(name);
     });
     deps = planDependencies(project, catalog, selected);
   }
 
+  // 计划已包含可自动补齐的依赖。交互时按「缺少的依赖 ← 需要它的已选包」展示原因。
   if (interactive && Object.keys(deps.missing).length > 0) {
     const missing = Object.entries(deps.missing);
 
@@ -286,6 +316,7 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
       return `${key} ← ${names.join("、")}`;
     }).join("\n"));
 
+    // 若用户拒绝补齐，利用 missing 反查并跳过所有需要这些依赖的已选包。
     if (!answer(await confirm({
       message: "自动补齐以上依赖？选择否将跳过需要它们的包。",
       active: "是",
@@ -301,6 +332,7 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
     }
   }
 
+  // 未指定策略时先按保留原文件的方式试算。只有产生警告时才需要交互选择处理方式。
   let strategy = options.strategy ?? "skip";
 
   let config = planConfigs({
@@ -339,6 +371,7 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
     root, manager
   } = project;
 
+  // 两份计划都有 warnings，展开后需显式合并，保留项目检测、依赖和配置三个阶段的提示。
   const plan = {
     cwd: project.cwd,
     root,
@@ -396,6 +429,7 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
     }
   }
 
+  // 先输出计划，再以非零状态报告冲突。即使是只读预览，调用方也能据此判断计划能否执行。
   if (deps.conflicts.length > 0) {
     if (!options.json) {
       console.error("存在不兼容的版本，未写入任何文件。");
@@ -414,6 +448,7 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
     return;
   }
 
+  // 只有新增依赖才需要安装。单独新增脚本或配置文件也需要确认并写入。
   const install = Object.keys(plan.dependencies).length + Object.keys(plan.devDependencies).length;
 
   if (!install && plan.files.length === 0 && Object.keys(plan.scripts).length === 0) {
@@ -435,6 +470,7 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
     throw cancelled;
   }
 
+  // 到这里才会修改目标项目。工作区子包的配置写入 cwd，安装命令则在 root 执行。
   const result = await applyPlan(plan);
 
   if (result.backup) {
@@ -444,6 +480,10 @@ async function initialize(dir: string, options: IOptions): Promise<void> {
   outro("项目配置完成");
 }
 
+/**
+ * 接收完整的 process.argv，注册并执行默认命令。
+ * 用户主动取消时正常结束，其他异常交给 bin/index.mjs 输出并设置退出码。
+ */
 async function run(argv: string[]): Promise<void> {
   const cli = cac("mt-cli-init");
 
@@ -460,6 +500,8 @@ async function run(argv: string[]): Promise<void> {
       });
 
   cli.help();
+
+  // 先解析再执行，便于提前处理帮助和多余的位置参数，并等待异步命令完成。
   const parsed = cli.parse(argv, {
     run: false
   });
